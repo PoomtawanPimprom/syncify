@@ -1,3 +1,4 @@
+import { avatarColor, initials } from "../../etc/avatar";
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useParams } from "react-router-dom"; // Use useNavigate instead of useHistory
 import { Form, Input, Button, message, Divider } from "antd";
@@ -143,9 +144,6 @@ const ProfilePage = () => {
     setNewData({ ...newData, [id]: value });
   };
 
-  const fullName_split = profilePic.FullName?.split(" ")
-  const firstName = fullName_split?.at(0)
-  const lastName = fullName_split?.at(1)
 
   return (
     <div className="profile">
@@ -165,18 +163,12 @@ const ProfilePage = () => {
             className="profile-pic"
             style={{
               backgroundColor:
-                "#" +
-                firstName?.charCodeAt(0).toString(16).charAt(1) +
-                firstName?.charCodeAt(1).toString(16).charAt(1) +
-                firstName?.charCodeAt(2).toString(16).charAt(1) +
-                lastName?.charCodeAt(0).toString(16).charAt(1) +
-                lastName?.charCodeAt(1).toString(16).charAt(1) +
-                lastName?.charCodeAt(2).toString(16).charAt(1),
+                avatarColor(profilePic.FullName),
             }}
           >
             {newData.ProfilePic === "" ? (
               <div className="no-pic ">
-                {firstName!.charAt(0) + lastName!.charAt(0)}
+                {initials(profilePic.FullName)}
               </div>
             ) : (
               <img src={newData.ProfilePic} className="user-profile" />

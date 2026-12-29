@@ -1,3 +1,4 @@
+import { avatarColor, initials } from "../../etc/avatar";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -152,9 +153,6 @@ export default function Comment_Component() {
     getCommentByCardID(Number(cardID));
   }, []);
 
-  const fullName_split = user?.FullName?.split(" ");
-  const firstName = fullName_split?.at(0);
-  const lastName = fullName_split?.at(1);
   return (
     <>
       {contextHolder}
@@ -176,18 +174,12 @@ export default function Comment_Component() {
                           className="flex rounded-full comment-profile-pic w-10 h-10 justify-center items-center text-center"
                           style={{
                             backgroundColor:
-                              "#" +
-                              firstName?.charCodeAt(0).toString(16).charAt(1) +
-                              firstName?.charCodeAt(1).toString(16).charAt(1) +
-                              firstName?.charCodeAt(2).toString(16).charAt(1) +
-                              lastName?.charCodeAt(0).toString(16).charAt(1) +
-                              lastName?.charCodeAt(1).toString(16).charAt(1) +
-                              lastName?.charCodeAt(2).toString(16).charAt(1),
+                              avatarColor(user?.FullName),
                           }}
                         >
                           {user?.ProfilePic === "" ? (
                             <div className="comment-no-pic text-white">
-                              {firstName!.charAt(0) + lastName!.charAt(0)}
+                              {initials(user?.FullName)}
                             </div>
                           ) : (
                             <img
@@ -222,9 +214,6 @@ export default function Comment_Component() {
           <div className="ShowComment-Comment relative flex flex-col w-full h-2/3  p-3 rounded-b-md overflow-scroll">
             <div className="ShowArea-Comment flex flex-col w-full h-full p-2 " >
               {comment.map((Comment) => {
-                  const fullName_split = Comment.User?.FullName?.split(" ");
-                  const firstName = fullName_split?.at(0);
-                  const lastName = fullName_split?.at(1);
                 return(
                 <>
                   <div className="Comment-Box flex flex-col w-full">
@@ -237,36 +226,12 @@ export default function Comment_Component() {
                               className="flex rounded-full comment-profile-pic w-10 h-10 justify-center items-center text-center"
                               style={{
                                 backgroundColor:
-                                  "#" +
-                                  firstName
-                                    ?.charCodeAt(0)
-                                    .toString(16)
-                                    .charAt(1) +
-                                  firstName
-                                    ?.charCodeAt(1)
-                                    .toString(16)
-                                    .charAt(1) +
-                                  firstName  
-                                    ?.charCodeAt(2)
-                                    .toString(16)
-                                    .charAt(1) +
-                                  lastName
-                                    ?.charCodeAt(0)
-                                    .toString(16)
-                                    .charAt(1) +
-                                  lastName
-                                    ?.charCodeAt(1)
-                                    .toString(16)
-                                    .charAt(1) +
-                                  lastName
-                                    ?.charCodeAt(2)
-                                    .toString(16)
-                                    .charAt(1),
+                                  avatarColor(Comment.User?.FullName),
                               }}
                             >
                               {Comment?.User?.ProfilePic === "" ? (
                                 <div className="comment-no-pic text-white text-sm">
-                                  {firstName!.charAt(0) + lastName!.charAt(0)}
+                                  {initials(Comment.User?.FullName)}
                                 </div>
                               ) : (
                                 <img

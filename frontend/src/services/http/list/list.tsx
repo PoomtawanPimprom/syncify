@@ -19,7 +19,7 @@ async function GetListByProjectId(projectId :number) {
     if (res.lists) {
       return res;
     } else {
-      return false;
+      return [];
     }
   });
 console.log(res);

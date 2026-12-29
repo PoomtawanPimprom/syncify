@@ -1,3 +1,4 @@
+import { avatarColor, initials } from "../../../etc/avatar";
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link, useParams } from "react-router-dom"; // Use useNavigate instead of useHistory
 import { Form, Input, Button, message, Divider } from "antd";
@@ -452,9 +453,6 @@ const TeammatePage = () => {
                   // if (teammate.User?.ID === userID) {
                   //   if (teammate.Role?.RoleName === "Admin")
 
-                  const fullName_split = teammate.User?.FullName?.split(" ");
-                  const firstName = fullName_split?.at(0);
-                  const lastName = fullName_split?.at(1);
 
                   const currentTeammate = teammate.UserID;
                   console.log(currentRole);
@@ -465,18 +463,12 @@ const TeammatePage = () => {
                           className="teammate-profile-pic"
                           style={{
                             backgroundColor:
-                              "#" +
-                              firstName?.charCodeAt(0).toString(16).charAt(1) +
-                              firstName?.charCodeAt(1).toString(16).charAt(1) +
-                              firstName?.charCodeAt(2).toString(16).charAt(1) +
-                              lastName?.charCodeAt(0).toString(16).charAt(1) +
-                              lastName?.charCodeAt(1).toString(16).charAt(1) +
-                              lastName?.charCodeAt(2).toString(16).charAt(1),
+                              avatarColor(teammate.User?.FullName),
                           }}
                         >
                           {teammate.User?.ProfilePic === "" ? (
                             <div className="teammate-no-pic ">
-                              {firstName!.charAt(0) + lastName!.charAt(0)}
+                              {initials(teammate.User?.FullName)}
                             </div>
                           ) : (
                             <img

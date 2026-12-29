@@ -25,11 +25,11 @@ export async function GetCalendarByProjectId(calendarId: number) {
     if (data.deadlines) {
       return data;
     } else {
-      return false;
+      return [];
     }
   } catch (error) {
     console.error("Error fetching calendar data:", error);
-    return false;
+    return [];
   }
 }
 

@@ -15,7 +15,7 @@ async function GetPaymentByUserID(UserID: number) {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 

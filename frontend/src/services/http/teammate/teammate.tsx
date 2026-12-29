@@ -62,7 +62,7 @@ async function GetTeammates() {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 
@@ -98,7 +98,7 @@ async function GetUserFromTeamID(id: Number | undefined) {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 
@@ -188,7 +188,7 @@ async function GetAllTeamFromUserID(id: Number | undefined) {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 

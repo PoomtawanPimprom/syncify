@@ -13,7 +13,7 @@ async function ListUserWorkspaces(options: { userID: number, statusID: number })
 
     if (response.ok) {
       const data = await response.json();
-      const workspaces = data.data;
+      const workspaces = data.data ?? []; // null when the user has no team
 
       const workspacesWithStatus = await Promise.all(
         workspaces.map(async (workspace: WorkspaceInterface) => {
@@ -152,7 +152,7 @@ async function ListWorkspaceByTeamID(id: Number | undefined) {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 
