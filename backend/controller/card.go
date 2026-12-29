@@ -8,6 +8,7 @@ import (
 	"github.com/asaskevich/govalidator"
 	"github.com/gin-gonic/gin"
 	"github.com/mumu3007/team02/entity"
+	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
@@ -94,7 +95,7 @@ func GetDoneAndAllCards(c *gin.Context) {
 
 	var cards numberOfCards
 
-	if err := entity.DB().Raw("SELECT count(id) as doneCards FROM cards WHERE list_id = (SELECT id FROM lists WHERE project_id = ? AND list_name = 'Done')", projectID).Find(&cards.DoneCards).Error; err != nil {
+	if err := entity.DB().Raw("SELECT count(id) as doneCards FROM cards WHERE list_id IN (SELECT id FROM lists WHERE project_id = ? AND list_name = 'Done')", projectID).Find(&cards.DoneCards).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -104,16 +105,43 @@ func GetDoneAndAllCards(c *gin.Context) {
 		return
 	}
 
-	cards.Progress = (float32(cards.DoneCards) / float32(cards.AllCards)) * 100
+	// 0/0 is NaN, which JSON cannot represent
+	if cards.AllCards > 0 {
+		cards.Progress = (float32(cards.DoneCards) / float32(cards.AllCards)) * 100
+	}
 
 	c.JSON(http.StatusOK, gin.H{"data": cards})
 }
 
 
+// deleteCards removes the matching cards with everything attached to them.
+// SQLite reuses the IDs of deleted rows, so a comment left behind would show up
+// on a later card, possibly another team's.
+func deleteCards(tx *gorm.DB, condition string, args ...interface{}) (int64, error) {
+	cards := tx.Model(&entity.Card{}).Unscoped().Select("id").Where(condition, args...)
+	if err := tx.Unscoped().Where("card_id IN (?)", cards).Delete(&entity.Comment{}).Error; err != nil {
+		return 0, err
+	}
+	if err := tx.Unscoped().Where("card_id IN (?)", cards).Delete(&entity.Deadline{}).Error; err != nil {
+		return 0, err
+	}
+	deleted := tx.Unscoped().Where(condition, args...).Delete(&entity.Card{})
+	return deleted.RowsAffected, deleted.Error
+}
+
 func DeleteCard(c *gin.Context) {
 	CardId := c.Param("CardId")
-	if tx := entity.DB().Exec("DELETE FROM cards WHERE id = ?", CardId); tx.RowsAffected == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "user not found"})
+	var deleted int64
+	err := entity.DB().Transaction(func(tx *gorm.DB) (err error) {
+		deleted, err = deleteCards(tx, "id = ?", CardId)
+		return err
+	})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	if deleted == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "card not found"})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": CardId})

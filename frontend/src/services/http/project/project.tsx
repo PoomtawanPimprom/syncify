@@ -55,7 +55,8 @@ async function ListProjectByWorkspaceID(id: number) {
       if (res.data) {
         return res.data;
       } else {
-        return [];
+        // The pages show an error message for false, and an empty list for []
+        return false;
       }
     });
 

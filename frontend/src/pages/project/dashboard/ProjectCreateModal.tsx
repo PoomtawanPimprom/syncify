@@ -110,7 +110,7 @@ export const ProjectCreateModal = ({ visible, onClose, workspaceData }: { visibl
               rules={[{ required: true, message: 'Project name is required!' },
               { min: 3, max: 50, message: 'Project name must be 3-50 characters!' },
               {
-                pattern: /^[a-zA-Z0-9 ]*$/,
+                pattern: /^[a-zA-Z0-9_][a-zA-Z0-9_ ]*$/,
                 message: 'Project name must not contain special characters!',
               },]}>
               <Input className='project-input' placeholder='3-50 characters, not contains special characters' />

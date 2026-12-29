@@ -457,3 +457,81 @@ func TestSettingsStayInTheirProject(t *testing.T) {
 	_, ownerFont = setting(w.projectID)
 	g.Expect(ownerFont).To(Equal(uint(2)))
 }
+
+func (w *world) project() entity.Project {
+	var project entity.Project
+	entity.DB().Unscoped().First(&project, w.projectID)
+	return project
+}
+
+func TestEditingAnOlderProject(t *testing.T) {
+	g := NewWithT(t)
+	w := newWorld(t)
+	lastWeek := time.Now().AddDate(0, 0, -7)
+	entity.DB().Model(&entity.Project{}).Where("id = ?", w.projectID).Updates(map[string]interface{}{
+		"project_created_date": lastWeek, "created_at": lastWeek, "project_progress": 40,
+	})
+	edit := func(body gin.H) {
+		body["ID"], body["WorkspaceID"], body["ProjectName"] = w.projectID, w.workspaceID, "Renamed Project_2"
+		body["ProjectCreatedDate"] = lastWeek
+		res := w.call("PATCH", "/users/updateProject", w.owner.token, body)
+		g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+	}
+
+	edit(gin.H{})
+	project := w.project()
+	g.Expect(project.ProjectName).To(Equal("Renamed Project_2"))
+	g.Expect(project.ProjectCreatedDate.Unix()).To(Equal(lastWeek.Unix()))
+	g.Expect(project.CreatedAt.Unix()).To(Equal(lastWeek.Unix()))
+	g.Expect(project.ProjectProgress).To(Equal(float32(40)))
+	g.Expect(*project.ProjectStatusID).To(Equal(uint(1)))
+
+	edit(gin.H{"ProjectStatusID": 2})
+	g.Expect(*w.project().ProjectStatusID).To(Equal(uint(2)))
+
+	edit(gin.H{"ProjectStatusID": 3, "DeletedAt": time.Now()})
+	g.Expect(w.project().DeletedAt.Valid).To(BeTrue())
+}
+
+func TestProgressOfAnEmptyProject(t *testing.T) {
+	g := NewWithT(t)
+	w := newWorld(t)
+	path := fmt.Sprintf("/doneAndAllCards/%d", w.projectID)
+	g.Expect(w.call("GET", path, w.owner.token, nil).Body.String()).To(ContainSubstring(`"Progress":100`))
+
+	w.call("DELETE", fmt.Sprintf("/users/deleteCardFromID/%d", w.cardID), w.owner.token, nil)
+
+	res := w.call("GET", path, w.owner.token, nil)
+	g.Expect(res.Code).To(Equal(http.StatusOK))
+	g.Expect(res.Body.String()).To(ContainSubstring(`"Progress":0`))
+}
+
+func TestDeletingACardOrListRemovesItsContents(t *testing.T) {
+	for name, path := range map[string]func(w *world) string{
+		"card": func(w *world) string { return fmt.Sprintf("/users/deleteCardFromID/%d", w.cardID) },
+		"list": func(w *world) string { return fmt.Sprintf("/users/deleteListFromID/%d", w.listID) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			g := NewWithT(t)
+			w := newWorld(t)
+			create(t, &entity.Comment{CommentText: "other team", CardID: &w.outsiderCardID})
+
+			res := w.call("DELETE", path(w), w.owner.token, nil)
+
+			g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+			var cards, comments, deadlines int64
+			entity.DB().Unscoped().Model(&entity.Card{}).Count(&cards)
+			entity.DB().Unscoped().Model(&entity.Comment{}).Count(&comments)
+			entity.DB().Unscoped().Model(&entity.Deadline{}).Count(&deadlines)
+			g.Expect([]int64{cards, comments, deadlines}).To(Equal([]int64{1, 1, 0}))
+		})
+	}
+}
+
+func TestDeletingAnEmptyWorkspace(t *testing.T) {
+	g := NewWithT(t)
+	w := newWorld(t)
+	path := fmt.Sprintf("/users/workspaces/%d", w.workspaceID)
+	g.Expect(w.call("DELETE", path, w.owner.token, nil).Code).To(Equal(http.StatusOK))
+	g.Expect(w.call("DELETE", path, w.owner.token, nil).Code).To(Equal(http.StatusOK))
+}

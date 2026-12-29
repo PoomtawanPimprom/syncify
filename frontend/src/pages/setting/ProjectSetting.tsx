@@ -190,8 +190,12 @@ const onFinishUpdateSetting = async (data: ProjectSettingInterface) => {
 
 useEffect(() => {
   async function fetchBackgrounds() {
-    const backgroundList = await ListBackground();
-    setBackgrounds(backgroundList);
+    try {
+      const backgroundList = await ListBackground();
+      setBackgrounds(backgroundList);
+    } catch (error) {
+      console.error('Error while fetching background data:', error);
+    }
   }
 
   async function fetchFonts() {

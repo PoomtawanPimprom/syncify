@@ -153,4 +153,7 @@ func TestFreeTierLimit_CreateAllThenClaim(t *testing.T) {
 	}
 
 	g.Expect(codes).To(Equal([]int{200, 200, 200, 403, 403}))
+
+	asMember := gin.H{"UserID": 1, "TeamID": 5, "RoleID": 2}
+	g.Expect(callAs(1, "POST", "/leaders", asMember).Code).To(Equal(http.StatusBadRequest))
 }

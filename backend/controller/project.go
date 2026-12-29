@@ -2,6 +2,7 @@ package controller
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/asaskevich/govalidator"
 	"github.com/gin-gonic/gin"
@@ -126,10 +127,19 @@ func UpdateProject(c *gin.Context) {
 	// would let the caller edit that project's settings.
 	project.ProjectSettingID = result.ProjectSettingID
 
-	//validate
+	//validate. The "created today" rule is for new projects only
+	project.ProjectCreatedDate = time.Now()
 	if _, err := govalidator.ValidateStruct(project); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+
+	// Save writes every column, so keep what an edit does not change
+	project.CreatedAt = result.CreatedAt
+	project.ProjectCreatedDate = result.ProjectCreatedDate
+	project.ProjectProgress = result.ProjectProgress
+	if project.ProjectStatusID == nil {
+		project.ProjectStatusID = result.ProjectStatusID
 	}
 
 	if err := entity.DB().Omit(clause.Associations).Save(&project).Error; err != nil {

@@ -175,6 +175,12 @@ func CreateLeader(c *gin.Context) {
 		return
 	}
 
+	// The team limit counts leaders, so nobody may claim a team as anything else
+	if teammate.RoleID != 1 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "a new team must be claimed by its leader"})
+		return
+	}
+
 	if tx := entity.DB().Where("id = ?", teammate.UserID).First(&user); tx.RowsAffected == 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "user not found"})
 		return
