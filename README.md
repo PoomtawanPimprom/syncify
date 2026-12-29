@@ -47,8 +47,8 @@ npm start
 | Variable | Used by | Meaning |
 |---|---|---|
 | `JWT_SECRET_KEY` | backend | Signs login tokens. Required, 32 characters or more. |
-| `TIME_OUT` | backend | Token lifetime in minutes. |
-| `REACT_APP_API_URL` | frontend, at build time | Base URL of the backend. Defaults to `http://localhost:8080` in development. |
+| `TIME_OUT` | backend | Token lifetime in minutes. Defaults to 60. |
+| `REACT_APP_API_URL` | frontend, at build time | Base URL of the backend. Defaults to `http://localhost:8080` in development. Set it for production builds: the built-in production address no longer resolves. |
 
 ## Tests
 
@@ -59,7 +59,8 @@ cd frontend && npx tsc --noEmit && npm test -- --watchAll=false
 
 ## Branches and releases
 
-Open pull requests against `develop`. Tests run on every pull request. A push to
+Open pull requests against `develop`. Tests run on every pull request into
+`develop` or `main`. A push to
 `main` also builds both Docker images and deploys them. The release needs these
 repository settings:
 
@@ -71,7 +72,10 @@ repository settings:
 ## Access rules
 
 Every route needs a login unless it is listed as public in `backend/main.go`.
-Routes that name a record also state who may use it, through `backend/access`.
+The rules for a team's records are in `backend/access`, and `main.go` names the
+rule next to the route. Payment routes check the owner in
+`backend/controller/payment.go` instead. Give every new route that takes an ID a
+rule: a login alone does not protect the record.
 
 ## Team
 

@@ -5,5 +5,7 @@ UAT
 **/node_modules
 **/build
 **/.env
-**/.env.local
+**/.env.*
+!**/.env.example
 **/*.db
+**/*.db-*
