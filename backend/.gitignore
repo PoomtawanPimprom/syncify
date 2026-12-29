@@ -1,0 +1,3 @@
+# Secrets and the local database never belong in git
+.env
+*.db
