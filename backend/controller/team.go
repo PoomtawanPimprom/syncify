@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"errors"
 	"net/http"
 
 	"time"
@@ -8,6 +9,7 @@ import (
 	"github.com/asaskevich/govalidator"
 	"github.com/gin-gonic/gin"
 	"github.com/mumu3007/team02/entity"
+	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
 
@@ -19,6 +21,18 @@ type TeamUpdate struct {
 type NumberOfTeammateUpdate struct {
 	ID       int
 	NumberOfTeammate int 
+}
+
+var errTeamLimit = errors.New("Tier Common สร้างได้เพียง 3 ทีม")
+
+// reachedTeamLimit applies the free tier's limit: at most 3 teams led.
+func reachedTeamLimit(tx *gorm.DB, userID uint) (bool, error) {
+	var teamsLed int64
+	err := tx.Model(&entity.Teammate{}).
+		Joins("JOIN users ON users.id = teammates.user_id").
+		Where("teammates.user_id = ? AND teammates.role_id = 1 AND users.tier_id = 1", userID).
+		Count(&teamsLed).Error
+	return teamsLed >= 3, err
 }
 
 // POST /teams
@@ -41,6 +55,16 @@ func CreateTeam(c *gin.Context) {
 
 	if _, err := govalidator.ValidateStruct(team); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	reached, err := reachedTeamLimit(entity.DB(), callerID(c))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	if reached {
+		c.JSON(http.StatusForbidden, gin.H{"error": errTeamLimit.Error()})
 		return
 	}
 
@@ -171,8 +195,21 @@ func CreateLeader(c *gin.Context) {
 		Role: role,
 	}
 
-	// บันทึก
-	if err := entity.DB().Create(&newLeader).Error; err != nil {
+	// Checked again here, because a team only counts once it has a leader:
+	// otherwise many teams could be created first and claimed afterwards.
+	err := entity.DB().Transaction(func(tx *gorm.DB) error {
+		if reached, err := reachedTeamLimit(tx, user.ID); err != nil {
+			return err
+		} else if reached {
+			return errTeamLimit
+		}
+		return tx.Create(&newLeader).Error
+	})
+	if errors.Is(err, errTeamLimit) {
+		c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+		return
+	}
+	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
