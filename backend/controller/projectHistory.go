@@ -54,37 +54,34 @@ func CreateProjectHistory(c *gin.Context) {
 // PATCH /updateProjectHistory
 func UpdateProjectHistory(c *gin.Context) {
 	var projectHisory entity.ProjectHistory
-	var id uint
 	if err := c.ShouldBindJSON(&projectHisory); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	// find projectHistory by id
-	if err := entity.DB().Raw("SELECT id FROM project_histories WHERE project_id = ?", projectHisory.ProjectID).First(&id).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "project not found"})
-		return
-	}
-
-	projectHisory.ID = id
-
 	//validate
 	if _, err := govalidator.ValidateStruct(projectHisory); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	if err := entity.DB().Save(&projectHisory).Error; err != nil {
+	// Each member has their own row. Only these columns are written: a nested
+	// User or Project in the body must never reach the database.
+	var history entity.ProjectHistory
+	if err := entity.DB().
+		Where(entity.ProjectHistory{UserID: projectHisory.UserID, ProjectID: projectHisory.ProjectID}).
+		Assign(entity.ProjectHistory{RecentlyUse: projectHisory.RecentlyUse}).
+		FirstOrCreate(&history).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": projectHisory})
+	c.JSON(http.StatusOK, gin.H{"data": history})
 }
 
 // GET /getRecentProjectUserID/:id
 func ListRecentProjectByUserID(c *gin.Context) {
 	var recentProject []entity.Project
 	id := c.Param("id")
-	if err := entity.DB().Raw("SELECT p.* FROM projects p INNER JOIN project_histories h ON p.id = h.project_id WHERE p.deleted_at is NULL AND p.project_status_id = 1 AND h.user_id = ? ORDER BY h.recently_use DESC LIMIT 4", id).Find(&recentProject).Error; err != nil {
+	if err := entity.DB().Raw("SELECT p.* FROM projects p INNER JOIN project_histories h ON p.id = h.project_id WHERE p.deleted_at is NULL AND p.project_status_id = 1 AND h.user_id = ? AND p.workspace_id IN (SELECT w.id FROM workspaces w JOIN teammates t ON t.team_id = w.team_id WHERE t.user_id = h.user_id AND t.deleted_at IS NULL) ORDER BY h.recently_use DESC LIMIT 4", id).Find(&recentProject).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

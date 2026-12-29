@@ -101,7 +101,7 @@ func ListProject(c *gin.Context) {
 func ListArchivedProject(c *gin.Context) {
 	userId := c.Param("id")
 	var projects []entity.Project
-	if err := entity.DB().Raw("SELECT * FROM projects WHERE project_status_id = 2 AND workspace_id IN (SELECT id FROM workspaces WHERE team_id IN (SELECT team_id FROM teammates WHERE user_id = ?))", userId).Find(&projects).Error; err != nil {
+	if err := entity.DB().Raw("SELECT * FROM projects WHERE project_status_id = 2 AND workspace_id IN (SELECT id FROM workspaces WHERE team_id IN (SELECT team_id FROM teammates WHERE user_id = ? AND deleted_at IS NULL))", userId).Find(&projects).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -122,6 +122,9 @@ func UpdateProject(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "project not found"})
 		return
 	}
+	// Only the settings endpoints may change this: another project's ID here
+	// would let the caller edit that project's settings.
+	project.ProjectSettingID = result.ProjectSettingID
 
 	//validate
 	if _, err := govalidator.ValidateStruct(project); err != nil {

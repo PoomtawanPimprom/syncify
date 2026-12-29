@@ -353,3 +353,107 @@ func TestDeadlinesStayInTheirProject(t *testing.T) {
 	res = w.call("GET", fmt.Sprintf("/users/projectGetDeadlineFromID/%d", w.projectID), w.owner.token, nil)
 	g.Expect(res.Body.String()).NotTo(ContainSubstring("outsider-deadline"))
 }
+
+func (w *world) memberships(userID uint) int64 {
+	var n int64
+	entity.DB().Model(&entity.Teammate{}).Where("user_id = ?", userID).Count(&n)
+	return n
+}
+
+func TestHistoryBodyCannotGrantMembership(t *testing.T) {
+	g := NewWithT(t)
+	w := newWorld(t)
+	before := w.memberships(w.outsider.id)
+
+	res := w.call("PATCH", "/updateProjectHistory", w.outsider.token, gin.H{
+		"UserID": w.outsider.id, "ProjectID": w.outsiderProjectID, "RecentlyUse": time.Now(),
+		"User":    gin.H{"ID": w.outsider.id, "Teammates": []gin.H{{"TeamID": w.owner.teamID, "RoleID": 1}}},
+		"Project": gin.H{"ID": w.outsiderProjectID, "Lists": []gin.H{{"ID": w.listID}}},
+	})
+
+	g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+	g.Expect(w.memberships(w.outsider.id)).To(Equal(before))
+	var list entity.List
+	entity.DB().First(&list, w.listID)
+	g.Expect(*list.ProjectID).To(Equal(w.projectID))
+}
+
+func TestHistoryIsPerMember(t *testing.T) {
+	g := NewWithT(t)
+	w := newWorld(t)
+	w.invite(t)
+	open := func(p person) {
+		res := w.call("PATCH", "/updateProjectHistory", p.token, gin.H{"UserID": p.id, "ProjectID": w.projectID, "RecentlyUse": time.Now()})
+		g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+	}
+	open(w.owner)
+	open(w.outsider)
+	open(w.outsider)
+
+	var rows int64
+	entity.DB().Model(&entity.ProjectHistory{}).Count(&rows)
+	g.Expect(rows).To(Equal(int64(2)))
+}
+
+func (w *world) invite(t *testing.T) {
+	t.Helper()
+	res := w.call("POST", "/teammates", w.owner.token, gin.H{"UserID": w.outsider.id, "TeamID": w.owner.teamID, "RoleID": 2})
+	if res.Code != http.StatusOK {
+		t.Fatalf("invite: %d %s", res.Code, res.Body)
+	}
+}
+
+func TestRemovedMemberLosesProjectLists(t *testing.T) {
+	g := NewWithT(t)
+	w := newWorld(t)
+	archived := uint(2)
+	create(t, &entity.Project{ProjectName: "ArchivedOne", WorkspaceID: &w.workspaceID, ProjectStatusID: &archived})
+	entity.DB().Model(&entity.Project{}).Where("id = ?", w.projectID).Update("project_name", "RecentOne")
+	w.invite(t)
+	w.call("PATCH", "/updateProjectHistory", w.outsider.token, gin.H{"UserID": w.outsider.id, "ProjectID": w.projectID, "RecentlyUse": time.Now()})
+
+	lists := func() string {
+		return w.call("GET", fmt.Sprintf("/users/archivedProjects/%d", w.outsider.id), w.outsider.token, nil).Body.String() +
+			w.call("GET", fmt.Sprintf("/getRecentProjectUserID/%d", w.outsider.id), w.outsider.token, nil).Body.String()
+	}
+	g.Expect(lists()).To(And(ContainSubstring("ArchivedOne"), ContainSubstring("RecentOne")))
+
+	var membership entity.Teammate
+	entity.DB().Where("user_id = ? AND team_id = ?", w.outsider.id, w.owner.teamID).First(&membership)
+	res := w.call("DELETE", fmt.Sprintf("/teammate/%d", membership.ID), w.owner.token, nil)
+	g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+
+	g.Expect(lists()).NotTo(Or(ContainSubstring("ArchivedOne"), ContainSubstring("RecentOne")))
+}
+
+func TestSettingsStayInTheirProject(t *testing.T) {
+	g := NewWithT(t)
+	w := newWorld(t)
+	setting := func(projectID uint) (id, font uint) {
+		var project entity.Project
+		var row entity.ProjectSetting
+		entity.DB().First(&project, projectID)
+		entity.DB().First(&row, *project.ProjectSettingID)
+		return row.ID, *row.FontID
+	}
+	change := func(p person, projectID, font uint) {
+		res := w.call("PATCH", fmt.Sprintf("/updateSetting?projectId=%d", projectID), p.token, gin.H{"FontID": font})
+		g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+	}
+
+	// Both projects start on the shared default row
+	change(w.owner, w.projectID, 2)
+	ownerSetting, ownerFont := setting(w.projectID)
+	g.Expect(ownerFont).To(Equal(uint(2)))
+	_, outsiderFont := setting(w.outsiderProjectID)
+	g.Expect(outsiderFont).To(Equal(uint(1)))
+
+	res := w.call("PATCH", "/users/updateProject", w.outsider.token, gin.H{
+		"ID": w.outsiderProjectID, "WorkspaceID": w.outsiderWorkspaceID, "ProjectName": "Project",
+		"ProjectCreatedDate": time.Now(), "ProjectSettingID": ownerSetting,
+	})
+	g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+	change(w.outsider, w.outsiderProjectID, 3)
+	_, ownerFont = setting(w.projectID)
+	g.Expect(ownerFont).To(Equal(uint(2)))
+}
