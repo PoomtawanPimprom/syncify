@@ -21,6 +21,16 @@ type NumberOfTeammateUpdate struct {
 	NumberOfTeammate int 
 }
 
+// reachedTeamLimit applies the free tier's limit: at most 3 teams led.
+func reachedTeamLimit(userID uint) (bool, error) {
+	var teamsLed int64
+	err := entity.DB().Model(&entity.Teammate{}).
+		Joins("JOIN users ON users.id = teammates.user_id").
+		Where("teammates.user_id = ? AND teammates.role_id = 1 AND users.tier_id = 1", userID).
+		Count(&teamsLed).Error
+	return teamsLed >= 3, err
+}
+
 // POST /teams
 func CreateTeam(c *gin.Context) {
 	var team entity.Team
@@ -41,6 +51,11 @@ func CreateTeam(c *gin.Context) {
 
 	if _, err := govalidator.ValidateStruct(team); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if reached, err := reachedTeamLimit(callerID(c)); err != nil || reached {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Tier Common สร้างได้เพียง 3 ทีม"})
 		return
 	}
 
