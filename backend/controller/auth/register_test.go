@@ -2,10 +2,12 @@ package auth
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -29,11 +31,11 @@ func setup(t *testing.T) {
 		}
 		os.Chdir(previous)
 	})
+	gin.SetMode(gin.TestMode)
 	entity.SetupDatabase()
 }
 
 func register(changes gin.H) *httptest.ResponseRecorder {
-	gin.SetMode(gin.TestMode)
 	body := gin.H{
 		"UserName": "alice", "Password": "password-1", "FullName": "Alice Test",
 		"Email": "alice@example.com", "PhoneNumber": "0812345678",
@@ -126,4 +128,47 @@ func TestRegister_RejectsUnusableInput(t *testing.T) {
 			g.Expect(count(&entity.User{})).To(BeZero())
 		})
 	}
+}
+
+// registerTogether sends all requests at once and counts the status codes.
+func registerTogether(bodies []gin.H) map[int]int {
+	codes := map[int]int{}
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for _, body := range bodies {
+		wg.Add(1)
+		go func(body gin.H) {
+			defer wg.Done()
+			<-start
+			code := register(body).Code
+			mu.Lock()
+			codes[code]++
+			mu.Unlock()
+		}(body)
+	}
+	close(start)
+	wg.Wait()
+	return codes
+}
+
+func TestRegister_DifferentUsersAtTheSameTime(t *testing.T) {
+	g := NewWithT(t)
+	setup(t)
+	var bodies []gin.H
+	for i := 0; i < 20; i++ {
+		name := fmt.Sprintf("user%d", i)
+		bodies = append(bodies, gin.H{"UserName": name, "Email": name + "@example.com"})
+	}
+
+	g.Expect(registerTogether(bodies)).To(Equal(map[int]int{http.StatusOK: 20}))
+	g.Expect(count(&entity.Team{})).To(Equal(int64(20)))
+}
+
+func TestRegister_SameUserAtTheSameTime(t *testing.T) {
+	g := NewWithT(t)
+	setup(t)
+
+	g.Expect(registerTogether(make([]gin.H, 10))).To(Equal(map[int]int{http.StatusOK: 1, http.StatusConflict: 9}))
+	g.Expect(count(&entity.Team{})).To(Equal(int64(1)))
 }
