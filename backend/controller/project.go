@@ -6,6 +6,7 @@ import (
 	"github.com/asaskevich/govalidator"
 	"github.com/gin-gonic/gin"
 	"github.com/mumu3007/team02/entity"
+	"gorm.io/gorm/clause"
 )
 
 // POST /createProjects
@@ -128,7 +129,7 @@ func UpdateProject(c *gin.Context) {
 		return
 	}
 
-	if err := entity.DB().Save(&project).Error; err != nil {
+	if err := entity.DB().Omit(clause.Associations).Save(&project).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

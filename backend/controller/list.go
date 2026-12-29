@@ -7,6 +7,7 @@ import (
     "github.com/asaskevich/govalidator"
 	"github.com/mumu3007/team02/entity"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm/clause"
 )
 
 func CreateList(c *gin.Context) {
@@ -129,7 +130,7 @@ func UpdateList(c *gin.Context) {
   
 	// Merge the changes into the existing list
 	// You may customize this part based on how you want to handle partial updates
-	entity.DB().Model(&existingList).Updates(updatedList)
+	entity.DB().Model(&existingList).Omit(clause.Associations).Updates(updatedList)
   
 	c.JSON(http.StatusOK, gin.H{"data": existingList, "message": "List updated successfully", "status": "ok"})
   }

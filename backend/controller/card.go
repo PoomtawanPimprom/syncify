@@ -8,6 +8,7 @@ import (
 	"github.com/asaskevich/govalidator"
 	"github.com/gin-gonic/gin"
 	"github.com/mumu3007/team02/entity"
+	"gorm.io/gorm/clause"
 )
 
 func CreateCard(c *gin.Context) {
@@ -160,7 +161,7 @@ func UpdateCard(c *gin.Context) {
   
 	// Merge the changes into the existing list
 	// You may customize this part based on how you want to handle partial updates
-	entity.DB().Model(&existingCard).Updates(updatedCard)
+	entity.DB().Model(&existingCard).Omit(clause.Associations).Updates(updatedCard)
   
 	c.JSON(http.StatusOK, gin.H{"data": existingCard, "message": "Card updated successfully", "status": "ok"})
   }

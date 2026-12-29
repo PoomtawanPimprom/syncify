@@ -80,7 +80,7 @@ func UpdateWorkspace(c *gin.Context) {
 		return
 	}
     // บันทึก 
-	if err := entity.DB().Save(&workspace).Error; err != nil {
+	if err := entity.DB().Omit(clause.Associations).Save(&workspace).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

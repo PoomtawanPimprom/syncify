@@ -11,21 +11,21 @@ import (
 )
 
 func GetdeadlineFromProjectID(c *gin.Context) {
-	carlendarIdStr := c.Param("carlendarId") // Get the projectId from the URL params
-	calendarID, err := strconv.ParseUint(carlendarIdStr, 10, 64)
-	// Get the project ID from the request or wherever it's available
+	projectID, err := strconv.ParseUint(c.Param("projectId"), 10, 64)
 	if err != nil {
-		// Handle error - parsing failed
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid calendar ID"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid project ID"})
 		return
 	}
-	c.Set("deadlineID", uint(calendarID)) // Assuming projectId is of type uint
 
 	db := entity.DB()
 	var deadlines []entity.Deadline
 
-	// Fetch all lists related to the specific project ID
-	db.Where("calendar_id = ?", calendarID).Find(&deadlines)
+	// Through the card, not the calendar: older deadlines were all saved on calendar 1
+	err = db.Where(`card_id IN (SELECT c.id FROM cards c JOIN lists l ON l.id = c.list_id WHERE l.project_id = ?)`, projectID).Find(&deadlines).Error
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 
 	c.JSON(http.StatusOK, gin.H{"status": "ok", "message": "Deadline Read Success", "deadlines": deadlines})
 }
@@ -39,12 +39,17 @@ func CreateDeadline(c *gin.Context) {
         return
     }
 
-    // Extract calendar ID from the JSON data
-    calendarID := deadline.CalendarID
     cardID := deadline.CardID
+    if cardID == nil {
+        c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid card ID"})
+        return
+    }
 
-    if calendarID == nil || cardID == nil {
-        c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid calendar ID or card ID"})
+    // The calendar follows from the card. Clients used to send calendar 1 for
+    // every project, which mixed the deadlines of all teams.
+    var calendar entity.Calendar
+    if err := entity.DB().Where(`project_id = (SELECT l.project_id FROM cards c JOIN lists l ON l.id = c.list_id WHERE c.id = ?)`, *cardID).First(&calendar).Error; err != nil {
+        c.JSON(http.StatusBadRequest, gin.H{"error": "this project has no calendar"})
         return
     }
 
@@ -60,7 +65,7 @@ func CreateDeadline(c *gin.Context) {
         Description:  deadline.Description,
         StartDate:    startDate,
         EndDate:      endDate,
-        CalendarID:   calendarID,
+        CalendarID:   &calendar.ID,
         CardID:       cardID,
     }
 
