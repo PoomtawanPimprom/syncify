@@ -55,7 +55,7 @@ async function ListProjectByWorkspaceID(id: number) {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 
@@ -79,7 +79,7 @@ async function ListArchivedProject(userId: number) {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 

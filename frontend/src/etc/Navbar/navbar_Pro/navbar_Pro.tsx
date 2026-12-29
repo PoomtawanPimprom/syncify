@@ -1,3 +1,4 @@
+import { avatarColor, initials } from "../../avatar";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Avatar, Button, ConfigProvider, Dropdown, Menu } from "antd";
@@ -130,9 +131,6 @@ export default function NavbarVersionPro() {
       {createMenuItem("/workspace", "Create Workspace")}
     </Menu>
   );
-  const fullName_split = user.FullName?.split(" ");
-  const firstName = fullName_split?.at(0);
-  const lastName = fullName_split?.at(1);
   return (
     <nav className="Headers">
       <ul className="open-start space-x-4 ml-3 ">
@@ -238,18 +236,12 @@ export default function NavbarVersionPro() {
                     height:"100%",
                     width:"100%",
                     backgroundColor:
-                      "#" +
-                      firstName?.charCodeAt(0).toString(16).charAt(1) +
-                      firstName?.charCodeAt(1).toString(16).charAt(1) +
-                      firstName?.charCodeAt(2).toString(16).charAt(1) +
-                      lastName?.charCodeAt(0).toString(16).charAt(1) +
-                      lastName?.charCodeAt(1).toString(16).charAt(1) +
-                      lastName?.charCodeAt(2).toString(16).charAt(1),
+                      avatarColor(user.FullName),
                   }}
                 >
                   {user.ProfilePic === "" ? (
                     <div className="NAV-no-pic text-white">
-                      {firstName!.charAt(0) + lastName!.charAt(0)}
+                      {initials(user.FullName)}
                     </div>
                   ) : (
                     <img src={user.ProfilePic} className="user-profile" />

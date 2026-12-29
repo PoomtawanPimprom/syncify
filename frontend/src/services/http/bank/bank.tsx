@@ -15,7 +15,7 @@ async function GetBank() {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 

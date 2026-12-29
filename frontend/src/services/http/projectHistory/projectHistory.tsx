@@ -55,7 +55,7 @@ async function CreateProjectHistory(data: ProjectHistoryInterface) {
         if (res.data) {
           return res.data;
         } else {
-          return false;
+          return [];
         }
       });
   

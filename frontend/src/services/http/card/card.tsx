@@ -18,11 +18,11 @@ async function GetCardsFromListID(listID: number) {
     if (data.cards) {
       return data;
     } else {
-      return false;
+      return [];
     }
   } catch (error) {
     console.error("Error fetching cards:", error);
-    return false;
+    return [];
   }
 }
 
