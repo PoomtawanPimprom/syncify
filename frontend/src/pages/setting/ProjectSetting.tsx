@@ -153,12 +153,6 @@ function ProjectSetting({ projectId, showModal, onClose }: { projectId: number, 
 }
 
 const onFinishUpdateSetting = async (data: ProjectSettingInterface) => {
-  const projectId = localStorage.getItem("projectId");
-  if (!projectId) {
-    console.error("projectId not found");
-    return;
-  }
-
   data.FontID = selectedFontID;
   data.BackgroundID = selectedBackgroundID;
 
@@ -261,6 +255,7 @@ const handleDeleteBackground = async (e: React.MouseEvent<HTMLButtonElement>, ba
   return (
     
     <div >
+      {contextHolder}
       <div className={`setting-project ${showSetting ? 'show' : 'hidden'}`}>
         <div className='setting-content'>
           <h2>Settings</h2>
