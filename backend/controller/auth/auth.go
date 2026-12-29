@@ -1,8 +1,8 @@
 	package auth
 
 	import (
-		"fmt"
 		"github.com/mumu3007/team02/entity"
+		"github.com/mumu3007/team02/middleware"
 		"os"
 		"time"
 		"strconv"
@@ -12,11 +12,8 @@
 		"net/http"
 
 		"github.com/gin-gonic/gin"
-		"github.com/golang-jwt/jwt"
 		"golang.org/x/crypto/bcrypt"
 	)
-
-	var hmacSampleSecret []byte
 
 	// Binding from JSON
 type RegisterBody struct {
@@ -124,31 +121,20 @@ type RegisterBody struct {
 		}
 		var userExist entity.User
 		db.Where("user_name = ?", json.Username).First(&userExist)
-		if userExist.ID == 0 {
-			c.JSON(http.StatusOK, gin.H{"status": "error", "message": "User does not exists"})
+		// One message for both cases, so that login cannot be used to find accounts
+		if userExist.ID == 0 || bcrypt.CompareHashAndPassword([]byte(userExist.Password), []byte(json.Password)) != nil {
+			c.JSON(http.StatusOK, gin.H{"status": "error", "message": "Incorrect username or password"})
 			return
 		}
-		err := bcrypt.CompareHashAndPassword([]byte(userExist.Password), []byte(json.Password))
-		if err == nil {
-			hmacSampleSecret := []byte(os.Getenv("JWT_SECRET_KEY"))
 
-			timeoutStr := os.Getenv("TIME_OUT")
-			timeout, err := strconv.Atoi(timeoutStr)
-			if err != nil {
-				// Handle error if TIME_OUT is not set or not a valid integer
-				// You can set a default timeout value in case of an error
-				timeout = 60 // Defaulting to 7 minutes if TIME_OUT is not set or not a valid integer
-			}
-		
-			token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-				"userId": userExist.ID,
-				"exp":    time.Now().Add(time.Minute * time.Duration(timeout)).Unix(),
-			})
-			tokenString, err := token.SignedString(hmacSampleSecret)
-			fmt.Println(tokenString, err)
-
-			c.JSON(http.StatusOK, gin.H{"status": "ok", "message": "Login Success", "token": tokenString , "userId":  userExist.ID ,})
-		} else {
-			c.JSON(http.StatusOK, gin.H{"status": "error", "message": "Login failed ,"})
+		timeout, err := strconv.Atoi(os.Getenv("TIME_OUT"))
+		if err != nil || timeout <= 0 {
+			timeout = 60 // minutes
 		}
+		token, err := middleware.CreateToken(userExist.ID, time.Minute*time.Duration(timeout))
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"status": "error", "message": "Could not sign in"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"status": "ok", "message": "Login Success", "token": token, "userId": userExist.ID})
 	}
