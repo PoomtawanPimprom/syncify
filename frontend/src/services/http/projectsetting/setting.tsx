@@ -3,8 +3,7 @@ import {ProjectSettingInterface} from "../../../interfaces/Iproject_setting"
 import {BackgroundInterface} from "../../../interfaces/Ibackground"
 import {FontInterface} from "../../../interfaces/Ifont"
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 
   async function UploadBackground(data: BackgroundInterface) {
@@ -14,7 +13,7 @@ const apiUrl = "https://api.syncify.life"
       body: JSON.stringify(data),
     };
   
-    let res = await fetch(`${apiUrl}/backgrounds`, requestOptions)
+    let res = await apiFetch(`${apiUrl}/backgrounds`, requestOptions)
       .then((response) => response.json())
       .then((res) => {
         console.log(res); // ตรวจสอบค่าที่ได้รับจาก API
@@ -30,7 +29,7 @@ const apiUrl = "https://api.syncify.life"
 
   async function ListBackground(): Promise<BackgroundInterface[]> {
     try {
-      const response = await fetch(`${apiUrl}/backgrounds`, {
+      const response = await apiFetch(`${apiUrl}/backgrounds`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -54,7 +53,7 @@ const apiUrl = "https://api.syncify.life"
   
   async function ListFont(): Promise<FontInterface[]> {
     try {
-      const response = await fetch(`${apiUrl}/fonts`, {
+      const response = await apiFetch(`${apiUrl}/fonts`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -86,7 +85,7 @@ const apiUrl = "https://api.syncify.life"
         },
       };
     
-      const response = await fetch(`${apiUrl}/background/bySettingID/${settingID}`, requestOptions);
+      const response = await apiFetch(`${apiUrl}/background/bySettingID/${settingID}`, requestOptions);
     
       if (!response.ok) {
         throw new Error(`Failed to fetch background data. Status: ${response.status}`);
@@ -109,7 +108,7 @@ const apiUrl = "https://api.syncify.life"
         },
       };
     
-      const response = await fetch(`${apiUrl}/font/bySettingID/${settingID}`, requestOptions);
+      const response = await apiFetch(`${apiUrl}/font/bySettingID/${settingID}`, requestOptions);
     
       if (!response.ok) {
         throw new Error(`Failed to fetch font data. Status: ${response.status}`);
@@ -130,7 +129,7 @@ const apiUrl = "https://api.syncify.life"
         headers: { "Content-Type": "application/json" },
       };
   
-      const response = await fetch(`${apiUrl}/backgrounds/${backgroundID}`, requestOptions);
+      const response = await apiFetch(`${apiUrl}/backgrounds/${backgroundID}`, requestOptions);
       const data = await response.json();
   
       if (response.ok) {

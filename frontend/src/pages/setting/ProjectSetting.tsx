@@ -6,8 +6,12 @@ import {
   ListBackground,
   ListFont,
   UploadBackground,
-  DeleteBackgroundUpload
+  DeleteBackgroundUpload,
+  GetBackgroundBySettingID,
+  GetFontBySettingID
 } from '../../services/http/projectsetting/setting';
+import { GetProjectById } from '../../services/http/project/project';
+import { apiFetch, apiUrl } from '../../services/http/client';
 import { BackgroundInterface } from '../../interfaces/Ibackground';
 import { FontInterface } from '../../interfaces/Ifont';
 import { RcFile } from 'antd/lib/upload/interface';
@@ -117,7 +121,7 @@ function ProjectSetting({ projectId, showModal, onClose }: { projectId: number, 
     data.BackgroundID = selectedBackgroundID;
 
     try {
-      const response = await fetch(`https://api.syncify.life/createSettings?projectId=${projectId}`, {
+      const response = await apiFetch(`${apiUrl}/createSettings?projectId=${projectId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -149,17 +153,11 @@ function ProjectSetting({ projectId, showModal, onClose }: { projectId: number, 
 }
 
 const onFinishUpdateSetting = async (data: ProjectSettingInterface) => {
-  const projectId = localStorage.getItem("projectId");
-  if (!projectId) {
-    console.error("projectId not found");
-    return;
-  }
-
   data.FontID = selectedFontID;
   data.BackgroundID = selectedBackgroundID;
 
   try {
-    const response = await fetch(`https://api.syncify.life/updateSetting?projectId=${projectId}`, {
+    const response = await apiFetch(`${apiUrl}/updateSetting?projectId=${projectId}`, {
       method: "PATCH",  
       headers: {
         "Content-Type": "application/json",
@@ -205,27 +203,24 @@ useEffect(() => {
     }
   }
 
-  const fetchProjectData = async () => {
-    // ดึง projectId จาก localStorage
-    const projectId = localStorage.getItem("projectId");
-    if (!projectId) {
-      console.error("projectId not found");
-      return;
-    }
+  // Load what is currently saved, so that changing only the font (or only the
+  // background) still submits both. Opening the page must never write anything.
+  const fetchProjectSetting = async () => {
+    const project = await GetProjectById(projectId);
+    const settingID = project?.ProjectSettingID;
+    if (!settingID) return;
 
-    // ดึงข้อมูลโปรเจกต์จาก API
-    const response = await fetch(`https://api.syncify.life/getProject/${projectId}`);
-    const projectData = await response.json();
-
-    // ตรวจสอบ ProjectSettingID และเรียกใช้ onFinishCreateSetting หรือ onFinishUpdateSetting ตามเงื่อนไข
-    if (projectData.ProjectSettingID === 1) {
-      onFinishCreateSetting(form.getFieldsValue());
-    } else {
-      onFinishUpdateSetting(form.getFieldsValue());
-    }
+    // Setting 1 is the default row shared by every new project.
+    setHasCreatedSetting(settingID !== 1);
+    const [background, font] = await Promise.all([
+      GetBackgroundBySettingID(settingID),
+      GetFontBySettingID(settingID),
+    ]);
+    setSelectedBackgroundID(background?.ID);
+    setSelectedFontID(font?.ID);
   };
 
-  fetchProjectData();
+  fetchProjectSetting();
   fetchBackgrounds();
   fetchFonts();
 }, []);
@@ -260,6 +255,7 @@ const handleDeleteBackground = async (e: React.MouseEvent<HTMLButtonElement>, ba
   return (
     
     <div >
+      {contextHolder}
       <div className={`setting-project ${showSetting ? 'show' : 'hidden'}`}>
         <div className='setting-content'>
           <h2>Settings</h2>
@@ -296,7 +292,7 @@ const handleDeleteBackground = async (e: React.MouseEvent<HTMLButtonElement>, ba
         </div>
         <div className='font-container '>
           <p>Font</p>
-          <select className="setting-project-select" onChange={(e) => setSelectedFontID(parseInt(e.target.value))}>
+          <select className="setting-project-select" value={selectedFontID} onChange={(e) => setSelectedFontID(parseInt(e.target.value))}>
             {fonts.map((font) => (
               <option key={font.ID} value={font.ID}>
                 {font.Font}

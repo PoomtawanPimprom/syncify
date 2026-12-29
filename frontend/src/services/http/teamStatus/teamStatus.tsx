@@ -1,7 +1,6 @@
 import { TeamStatusInterface } from "../../../interfaces/Iteamstatus";
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 
 async function GetTeamStatuses() {
@@ -12,7 +11,7 @@ async function GetTeamStatuses() {
     },
   };
 
-  let res = await fetch(`${apiUrl}/teamstatuses`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teamstatuses`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -30,7 +29,7 @@ async function GetTeamStatusById(id: Number | undefined) {
     method: "GET"
   };
 
-  let res = await fetch(`${apiUrl}/teamstatus/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teamstatus/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {

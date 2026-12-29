@@ -1,20 +1,17 @@
 import React from 'react'
 import { CarlendarInterface } from "../../../interfaces/Icalendar";
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 export async function GetCalendarByProjectId(calendarId: number) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "GET",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${apiUrl}/users/projectGetDeadlineFromID/${calendarId}`,
       requestOptions
     );
@@ -39,20 +36,18 @@ export async function GetCalendarByProjectId(calendarId: number) {
 // yourApiFunctions.js
 
 export async function CreateDeadline(formData:any) {
-  const userToken = localStorage.getItem('token');
    // Update with your API URL
 
   const requestOptions = {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${userToken}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(formData),
   };
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${apiUrl}/users/createDeadlineFromCalendarID`,
       requestOptions
     );
@@ -71,16 +66,14 @@ export async function CreateDeadline(formData:any) {
 
 
 export async function DeleteDeadlineByID(DeadlineId: Number | undefined) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "DELETE",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
 
-  let res = await fetch(
+  let res = await apiFetch(
     `${apiUrl}/users/deleteDeadlineFromID/${DeadlineId}`,
     requestOptions
   )

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import styles from "./Login.module.css"; // Import CSS module
+import { apiFetch, apiUrl } from "../../services/http/client";
 
 interface Inputs {
   username: string;
@@ -28,7 +29,6 @@ function Login(): JSX.Element {
     const raw = JSON.stringify({
       username: inputs.username,
       password: inputs.password,
-      expiresIn: 6000000000000000000000000000,
     });
 
     const requestOptions: RequestInit = {
@@ -38,14 +38,12 @@ function Login(): JSX.Element {
       redirect: "follow",
     };
 
-    fetch("https://api.syncify.life/login", requestOptions)
+    apiFetch(`${apiUrl}/login`, requestOptions)
       .then((response) => response.json())
       .then((result) => {
-        console.log(result); // Log the entire response
         if (result.status === "ok") {
           const { token } = result;
           const { userId } = result;  // Access token directly from result
-          console.log(token); // Verify token exists in the response
           localStorage.setItem("token", token); 
           localStorage.setItem("userId", userId);// Store the token in local storage
           MySwal.fire({
@@ -64,7 +62,10 @@ function Login(): JSX.Element {
       })
       .catch((error) => {
         console.log("Error during login:", error); // Log any fetch or parsing errors
-        // Handle the error appropriately (display an error message, etc.)
+        MySwal.fire({
+          html: <i>Cannot reach the server. Please try again.</i>,
+          icon: "error",
+        });
       });
   };
 

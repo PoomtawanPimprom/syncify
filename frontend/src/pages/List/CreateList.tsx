@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import { apiFetch, apiUrl } from "../../services/http/client";
 import "sweetalert2/dist/sweetalert2.min.css"; // Import SweetAlert2 CSS
 // import "./CreateCard.css" ;
 
@@ -34,12 +35,11 @@ function CreateList() {
         listDescription,
       });
 
-      const response = await fetch(
-        `https://api.syncify.life/users/createList/${projectId}`,
+      const response = await apiFetch(
+        `${apiUrl}/users/createList/${projectId}`,
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
           body: JSON.stringify({

@@ -1,17 +1,14 @@
 import React from "react";
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 async function GetCalendarByProjectId(projectId: number) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "GET",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
-  let res = await fetch(
+  let res = await apiFetch(
     `${apiUrl}/users/projectGetCalendarFromID/${projectId}`,
     requestOptions
   )
@@ -28,18 +25,16 @@ async function GetCalendarByProjectId(projectId: number) {
 }
 
 async function CreateCalendar(projectId: number) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
 
   };
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${apiUrl}/users/projectCreateCarlendarFromProjectID/${projectId}`,
       requestOptions
     );
