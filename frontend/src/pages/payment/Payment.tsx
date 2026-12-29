@@ -341,6 +341,7 @@ function Payment() {
                             <input
                               className="file-input  file-input-bordered file-input-info file-input-sm w-full max-w-xs mb-3"
                               type="file"
+                              accept="image/png,image/jpeg,image/webp,image/gif"
                               name="MoneySlip"
                               onChange={(e) => {
                                 uploadImage(e);

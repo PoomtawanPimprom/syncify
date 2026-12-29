@@ -54,6 +54,7 @@ func callAs(userID uint, method, path string, body interface{}) *httptest.Respon
 	r.PATCH("/payment", UpdatePayment)
 	r.DELETE("/payment/:paymentID", DeletePayment)
 	r.POST("/teams", CreateTeam)
+	r.POST("/leaders", CreateLeader)
 	raw, _ := json.Marshal(body)
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest(method, path, strings.NewReader(string(raw))))
@@ -130,10 +131,26 @@ func TestCreateTeam_FreeTierLimit(t *testing.T) {
 	for i := uint(1); i <= 3; i++ {
 		w := callAs(1, "POST", "/teams", team)
 		g.Expect(w.Code).To(Equal(http.StatusOK), fmt.Sprintf("team %d: %s", i, w.Body))
-		entity.DB().Create(&entity.Teammate{UserID: 1, TeamID: i, RoleID: 1})
+		w = callAs(1, "POST", "/leaders", gin.H{"UserID": 1, "TeamID": i, "RoleID": 1})
+		g.Expect(w.Code).To(Equal(http.StatusOK), w.Body.String())
 	}
 	g.Expect(callAs(1, "POST", "/teams", team).Code).To(Equal(http.StatusForbidden))
 
 	pay(1, nil)
 	g.Expect(callAs(1, "POST", "/teams", team).Code).To(Equal(http.StatusOK))
+}
+
+func TestFreeTierLimit_CreateAllThenClaim(t *testing.T) {
+	g := NewWithT(t)
+	setupPayments(t)
+	for i := 0; i < 5; i++ {
+		callAs(1, "POST", "/teams", gin.H{"TeamName": "Team", "TeamStatusID": 1})
+	}
+
+	var codes []int
+	for i := 1; i <= 5; i++ {
+		codes = append(codes, callAs(1, "POST", "/leaders", gin.H{"UserID": 1, "TeamID": i, "RoleID": 1}).Code)
+	}
+
+	g.Expect(codes).To(Equal([]int{200, 200, 200, 403, 403}))
 }
