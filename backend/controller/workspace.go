@@ -80,7 +80,7 @@ func UpdateWorkspace(c *gin.Context) {
 		return
 	}
     // บันทึก 
-	if err := entity.DB().Save(&workspace).Error; err != nil {
+	if err := entity.DB().Omit(clause.Associations).Save(&workspace).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -111,8 +111,9 @@ func DeleteWorkspace(c *gin.Context) {
     var projects entity.Project
 	id := c.Param("id")
 
-    if rows := entity.DB().Clauses(clause.Returning{}).Where("workspace_id = ?", id).Delete(&projects).RowsAffected; rows == 0 {
-        c.JSON(http.StatusBadRequest, gin.H{"error": "projects not found"})
+    // A workspace without projects is fine
+    if err := entity.DB().Where("workspace_id = ?", id).Delete(&projects).Error; err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
         return
     }
 

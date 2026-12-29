@@ -2,10 +2,12 @@ package controller
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/asaskevich/govalidator"
 	"github.com/gin-gonic/gin"
 	"github.com/mumu3007/team02/entity"
+	"gorm.io/gorm/clause"
 )
 
 // POST /createProjects
@@ -100,7 +102,7 @@ func ListProject(c *gin.Context) {
 func ListArchivedProject(c *gin.Context) {
 	userId := c.Param("id")
 	var projects []entity.Project
-	if err := entity.DB().Raw("SELECT * FROM projects WHERE project_status_id = 2 AND workspace_id IN (SELECT id FROM workspaces WHERE team_id IN (SELECT team_id FROM teammates WHERE user_id = ?))", userId).Find(&projects).Error; err != nil {
+	if err := entity.DB().Raw("SELECT * FROM projects WHERE project_status_id = 2 AND workspace_id IN (SELECT id FROM workspaces WHERE team_id IN (SELECT team_id FROM teammates WHERE user_id = ? AND deleted_at IS NULL))", userId).Find(&projects).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -121,14 +123,26 @@ func UpdateProject(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "project not found"})
 		return
 	}
+	// Only the settings endpoints may change this: another project's ID here
+	// would let the caller edit that project's settings.
+	project.ProjectSettingID = result.ProjectSettingID
 
-	//validate
+	//validate. The "created today" rule is for new projects only
+	project.ProjectCreatedDate = time.Now()
 	if _, err := govalidator.ValidateStruct(project); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	if err := entity.DB().Save(&project).Error; err != nil {
+	// Save writes every column, so keep what an edit does not change
+	project.CreatedAt = result.CreatedAt
+	project.ProjectCreatedDate = result.ProjectCreatedDate
+	project.ProjectProgress = result.ProjectProgress
+	if project.ProjectStatusID == nil {
+		project.ProjectStatusID = result.ProjectStatusID
+	}
+
+	if err := entity.DB().Omit(clause.Associations).Save(&project).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

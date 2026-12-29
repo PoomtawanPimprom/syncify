@@ -6,7 +6,11 @@ import (
     "github.com/asaskevich/govalidator"
     "github.com/mumu3007/team02/entity"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
+
+// defaultSettingID is the row every new project points at.
+const defaultSettingID = 1
 
 
 // PATCH /updateSettings/:projectId
@@ -66,8 +70,26 @@ func UpdateSetting(c *gin.Context) {
         updates["FontID"] = setting.FontID
     }
 
-    // อัปเดตการตั้งค่าโปรเจกต์
-    if err := entity.DB().Model(&entity.ProjectSetting{}).Where("id = ?", settingID).Updates(updates).Error; err != nil {
+    // Projects start out sharing one default row. Give this project its own copy
+    // first, so that the change does not reach every other project.
+    err := entity.DB().Transaction(func(tx *gorm.DB) error {
+        if settingID == defaultSettingID {
+            var defaults entity.ProjectSetting
+            if err := tx.First(&defaults, settingID).Error; err != nil {
+                return err
+            }
+            own := entity.ProjectSetting{BackgroundID: defaults.BackgroundID, FontID: defaults.FontID}
+            if err := tx.Create(&own).Error; err != nil {
+                return err
+            }
+            if err := tx.Model(&project).UpdateColumn("project_setting_id", own.ID).Error; err != nil {
+                return err
+            }
+            settingID = own.ID
+        }
+        return tx.Model(&entity.ProjectSetting{}).Where("id = ?", settingID).Updates(updates).Error
+    })
+    if err != nil {
         c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
         return
     }

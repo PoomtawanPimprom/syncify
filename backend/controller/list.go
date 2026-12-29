@@ -7,6 +7,8 @@ import (
     "github.com/asaskevich/govalidator"
 	"github.com/mumu3007/team02/entity"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 func CreateList(c *gin.Context) {
@@ -101,8 +103,21 @@ func GetListsFromID(c *gin.Context) {
 
 func DeleteList(c *gin.Context) {
 	ListId := c.Param("ListId")
-	if tx := entity.DB().Exec("DELETE FROM lists WHERE id = ?", ListId); tx.RowsAffected == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "user not found"})
+	var deleted int64
+	err := entity.DB().Transaction(func(tx *gorm.DB) error {
+		if _, err := deleteCards(tx, "list_id = ?", ListId); err != nil {
+			return err
+		}
+		result := tx.Exec("DELETE FROM lists WHERE id = ?", ListId)
+		deleted = result.RowsAffected
+		return result.Error
+	})
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	if deleted == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "list not found"})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": ListId})
@@ -129,7 +144,7 @@ func UpdateList(c *gin.Context) {
   
 	// Merge the changes into the existing list
 	// You may customize this part based on how you want to handle partial updates
-	entity.DB().Model(&existingList).Updates(updatedList)
+	entity.DB().Model(&existingList).Omit(clause.Associations).Updates(updatedList)
   
 	c.JSON(http.StatusOK, gin.H{"data": existingList, "message": "List updated successfully", "status": "ok"})
   }

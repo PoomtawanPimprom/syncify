@@ -13,7 +13,9 @@ func DB() *gorm.DB {
 }
 
 func SetupDatabase() {
-	database, err := gorm.Open(sqlite.Open("TaskManager.db"), &gorm.Config{})
+	// Take the write lock when a transaction starts. Otherwise two transactions
+	// that read before they write fail with "database is locked" instead of waiting.
+	database, err := gorm.Open(sqlite.Open("TaskManager.db?_txlock=immediate"), &gorm.Config{})
 	if err != nil {
 
 		panic("failed to connect database")
