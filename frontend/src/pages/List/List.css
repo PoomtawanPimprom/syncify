@@ -9,6 +9,7 @@
     justify-content: center;
     align-items: center;
     z-index: 99; /* Set a high z-index value to ensure it appears above other elements */
+    animation: motion-fade var(--motion-base) var(--ease-enter) backwards;
   }
   
   .modal-content-tew {
@@ -19,6 +20,7 @@
     border-radius: 5px;
     position: relative;
     z-index: 100; /* Make sure the content has a higher z-index than the background */
+    animation: motion-rise var(--motion-slow) var(--ease-enter) backwards;
   }
   
   .close {

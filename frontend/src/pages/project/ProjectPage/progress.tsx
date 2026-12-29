@@ -29,17 +29,18 @@ function Progress() {
     <div className='fixed bottom-0 right-0 p-4'>
       {data ? (
         <div className='bg-[#1c2b41] p-5 rounded-md'>
-          <h2 className=' text-yellow-600 animate-bounce'>Progress Information</h2>
+          <h2 className=' text-yellow-600'>Progress Information</h2>
           <p className=' text-green-600'>Done Cards: {data.DoneCards}</p>
           <p className='text-blue-500'>All Cards: {data.AllCards}</p>
-          <p className='text-white animate-pulse'>Progress: {data.Progress}%</p>
+          <p className='text-white'>Progress: {data.Progress}%</p>
+          <div className='mt-2 h-2 rounded-full bg-[#384148] overflow-hidden'>
+            <div className='motion-grow h-full rounded-full bg-cyan-500' style={{ transform: `scaleX(${data.Progress / 100})` }} />
+          </div>
         </div>
       ) : (
         <p className='text-white animate-pulse'>
             Loading progress data...
-            <p className='animate-bounce'>Need to create card more than 1.</p>
         </p>
-        
       )}
     </div>
   );

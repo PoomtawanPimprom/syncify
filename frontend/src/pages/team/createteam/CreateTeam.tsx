@@ -281,7 +281,7 @@ const CreateTeamPage = ({
         </>
       ) : (
         <>
-          <div className="inviteteam-item">
+          <div className="inviteteam-item motion-rise">
 
               <div className="invite-item">
                 <div className="x text-white"><a href="/team">x</a></div>
