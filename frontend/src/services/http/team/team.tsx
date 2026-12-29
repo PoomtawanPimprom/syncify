@@ -1,22 +1,19 @@
 import { TeamInterface } from "../../../interfaces/Iteam";
 import { UserInterface } from "../../../interfaces/Iuser";
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 async function CreateTeam(data: TeamInterface) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "POST",
 
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
 
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users/teams`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/teams`, requestOptions)
     .then((response) => response.json())
 
     .then((res) => {
@@ -31,16 +28,14 @@ async function CreateTeam(data: TeamInterface) {
 }
 
 async function GetTeams() {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/teams`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/teams`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -54,19 +49,17 @@ async function GetTeams() {
 }
 
 async function UpdateTeam(data: TeamInterface) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "PATCH",
 
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
 
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users/teams`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/teams`, requestOptions)
     .then((response) => response.json())
 
     .then((res) => {
@@ -81,17 +74,16 @@ async function UpdateTeam(data: TeamInterface) {
 }
 
 async function UpdateTeamName(data: TeamInterface) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "PATCH",
 
     headers: { "Content-Type": "application/json",
-    Authorization: `Bearer ${userToken}`, },
+    },
 
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users/teamname`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/teamname`, requestOptions)
     .then((response) => response.json())
 
     .then((res) => {
@@ -106,16 +98,14 @@ async function UpdateTeamName(data: TeamInterface) {
 }
 
 async function GetTeamByID(id: Number | undefined) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/team/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/team/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -129,16 +119,14 @@ async function GetTeamByID(id: Number | undefined) {
 }
 
 async function DeleteTeam(id: Number | undefined) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/team/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/team/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {

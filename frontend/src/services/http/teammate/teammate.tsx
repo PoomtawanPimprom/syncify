@@ -1,7 +1,6 @@
 import { TeammateInterface } from "../../../interfaces/Iteammate";
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 async function CreateLeader(data: TeammateInterface) {
   const requestOptions = {
@@ -12,7 +11,7 @@ async function CreateLeader(data: TeammateInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/leaders`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/leaders`, requestOptions)
     .then((response) => response.json())
 
     .then((res) => {
@@ -35,7 +34,7 @@ async function CreateTeammate(data: TeammateInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/teammates`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teammates`, requestOptions)
     .then((response) => response.json())
 
     .then((res) => {
@@ -57,7 +56,7 @@ async function GetTeammates() {
     },
   };
 
-  let res = await fetch(`${apiUrl}/teammates`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teammates`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -75,7 +74,7 @@ async function GetTeammateById(id: Number | undefined) {
     method: "GET",
   };
 
-  let res = await fetch(`${apiUrl}/teammate/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teammate/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -93,7 +92,7 @@ async function GetUserFromTeamID(id: Number | undefined) {
     method: "GET",
   };
 
-  let res = await fetch(`${apiUrl}/teammates/team/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teammates/team/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -111,7 +110,7 @@ async function GetTeammate() {
     method: "GET",
   };
 
-  let res = await fetch(`${apiUrl}/teammate`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teammate`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -129,7 +128,7 @@ async function DeleteSelectedTeammate(id: Number | undefined) {
     method: "DELETE",
   };
 
-  let res = await fetch(`${apiUrl}/teammate/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teammate/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -147,7 +146,7 @@ async function DeleteAllTeammateByTeamID(id: Number | undefined) {
     method: "DELETE",
   };
 
-  let res = await fetch(`${apiUrl}/teammates/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teammates/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -165,7 +164,7 @@ async function DeleteAllTeammateByUserID(id: Number | undefined) {
     method: "DELETE",
   };
 
-  let res = await fetch(`${apiUrl}/teammates/user/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teammates/user/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -183,7 +182,7 @@ async function GetAllTeamFromUserID(id: Number | undefined) {
     method: "GET",
   };
 
-  let res = await fetch(`${apiUrl}/teams/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/teams/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {

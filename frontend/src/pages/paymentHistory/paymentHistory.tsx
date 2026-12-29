@@ -43,7 +43,7 @@ function PaymentHistory() {
   const handleDelete = async () => {
     let res = await DeletePaymentByID(deletePaymentID?.ID);
     console.log(res);
-    if (!res.status) {
+    if (res.status) {
       setOpenModal(false);
       messageApi.open({
         type: "success",

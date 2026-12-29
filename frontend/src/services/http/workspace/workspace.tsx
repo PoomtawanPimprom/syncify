@@ -1,16 +1,13 @@
 import { WorkspaceInterface } from "../../../interfaces/Iworkspace";
 import {WorkspaceStatusInterface} from "../../../interfaces/Iworkspacestatus"
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
-const userToken = localStorage.getItem("token");
+import { apiFetch, apiUrl } from "../client";
 
 async function ListUserWorkspaces(options: { userID: number, statusID: number }) {
   try {
-    const response = await fetch(`${apiUrl}/users/user/workspaces/${options.userID}`, {
+    const response = await apiFetch(`${apiUrl}/users/user/workspaces/${options.userID}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${userToken}`,
       },
     });
 
@@ -45,11 +42,10 @@ async function GetWorkspaceById(id: number) {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  const response = await fetch(`${apiUrl}/users/workspace/${id}`, requestOptions);
+  const response = await apiFetch(`${apiUrl}/users/workspace/${id}`, requestOptions);
   const data = await response.json();
 
   if (response.ok) {
@@ -64,11 +60,11 @@ async function CreateWorkspace(data: WorkspaceInterface) {
   const requestOptions = {
     method: "POST",
     headers: { "Content-Type": "application/json",
-    Authorization: `Bearer ${userToken}`, },
+    },
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users/workspaces`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/workspaces`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -86,11 +82,11 @@ async function UpdateWorkspace(data: WorkspaceInterface) {
   const requestOptions = {
     method: "PATCH",
     headers: { "Content-Type": "application/json",
-    Authorization: `Bearer ${userToken}`, },
+    },
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users/workspaces/${data.ID}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/workspaces/${data.ID}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -107,18 +103,15 @@ async function UpdateWorkspace(data: WorkspaceInterface) {
 async function DeleteWorkspaceByID(id: Number | undefined) {
   const requestOptions = {
     method: "DELETE",
-    header:{
-      Authorization: `Bearer ${userToken}`,
-    }
   };
 
-  let res = await fetch(`${apiUrl}/users/workspaces/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/workspaces/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
-      if (res.message) {
-        return res.message;
+      if (res.data) {
+        return { status: true, message: res.data };
       } else {
-        return false;
+        return { status: false, message: res.error };
       }
     });
 
@@ -131,11 +124,10 @@ async function GetWorkspaceStatusById(id: number) {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  const response = await fetch(`${apiUrl}/users/workspace_statuses/${id}`, requestOptions);
+  const response = await apiFetch(`${apiUrl}/users/workspace_statuses/${id}`, requestOptions);
   const data = await response.json();
 
   if (response.ok) {
@@ -151,11 +143,10 @@ async function ListWorkspaceByTeamID(id: Number | undefined) {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  let res = await fetch(`${apiUrl}/getWorkspaceTeamID/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/getWorkspaceTeamID/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -173,11 +164,10 @@ async function RemoveWorkspaceImage(id: Number | undefined) {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/workspaces/${id}/remove-image`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/workspaces/${id}/remove-image`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.message) {

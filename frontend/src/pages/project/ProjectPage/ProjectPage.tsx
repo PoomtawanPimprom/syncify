@@ -315,7 +315,7 @@ const ProjectPage = () => {
             />
           ) : null}
           <div className='content'>
-            <ProjectSetting projectId={locationState.projectID} showModal={showSetting} onClose={closeSetting}/>
+            <ProjectSetting key={locationState.projectID} projectId={locationState.projectID} showModal={showSetting} onClose={closeSetting}/>
             <List />
           </div>
 

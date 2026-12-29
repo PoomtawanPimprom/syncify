@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiFetch, apiUrl } from '../../../services/http/client';
 
 function Progress() {
   const [data, setData] = useState<{
@@ -14,7 +15,7 @@ function Progress() {
     // Check if the project ID exists
     if (projectId) {
       // Call the API endpoint with the project ID
-      fetch(`https://api.syncify.life/doneAndAllCards/${projectId}`)
+      apiFetch(`${apiUrl}/doneAndAllCards/${projectId}`)
         .then(response => response.json())
         .then(result => {
           // Set the data received from the API

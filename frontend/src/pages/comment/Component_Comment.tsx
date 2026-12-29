@@ -93,8 +93,7 @@ export default function Comment_Component() {
   };
   const handleDelete = async () => {
     let res = await DeleteCommentByCommentID(deleteCommentID?.ID);
-    console.log(res);
-    if (!res.status) {
+    if (res.status) {
       setOpenModal(false);
       messageApi.open({
         type: "success",
