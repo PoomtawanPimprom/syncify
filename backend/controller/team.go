@@ -8,6 +8,7 @@ import (
 
 	"github.com/asaskevich/govalidator"
 	"github.com/gin-gonic/gin"
+	"github.com/mumu3007/team02/access"
 	"github.com/mumu3007/team02/entity"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -91,7 +92,8 @@ func GetTeam(c *gin.Context) {
 // GET /teams
 func ListTeams(c *gin.Context) {
 	var teams []entity.Team
-	if err := entity.DB().Preload("TeamStatus").Find(&teams).Error; err != nil {
+	myTeams := entity.DB().Model(&entity.Teammate{}).Select("team_id").Where("user_id = ?", access.UserID(c))
+	if err := entity.DB().Preload("TeamStatus").Where("id IN (?)", myTeams).Find(&teams).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

@@ -6,6 +6,7 @@ import (
 
 	"github.com/mumu3007/team02/entity"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm/clause"
 )
 
 // POST /comment
@@ -22,7 +23,7 @@ func CreateComment(c *gin.Context) {
 		return
 	}
 
-	if err := entity.DB().Create(&comment).Error; err != nil {
+	if err := entity.DB().Omit(clause.Associations).Create(&comment).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

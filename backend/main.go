@@ -1,159 +1,138 @@
 package main
 
 import (
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 
+	"github.com/mumu3007/team02/access"
 	"github.com/mumu3007/team02/controller"
-
-	"github.com/mumu3007/team02/middleware"
-
-	"github.com/mumu3007/team02/entity"
-
 	Authcontroller "github.com/mumu3007/team02/controller/auth"
-
-	Controller "github.com/mumu3007/team02/controller"
-
-	"github.com/gin-contrib/cors"
+	"github.com/mumu3007/team02/entity"
+	"github.com/mumu3007/team02/middleware"
 )
 
-const PORT = "8080"
-
 func main() {
-
 	entity.SetupDatabase()
+	setupRouter().Run()
+}
 
+// setupRouter registers every route. Public routes are listed first; everything
+// registered on "api" needs a valid token, and each route that names a record
+// also states who may use it.
+func setupRouter() *gin.Engine {
 	r := gin.Default()
 
 	r.Use(CORSMiddleware())
-
 	r.Use(cors.Default())
-	authorized := r.Group("/users", middleware.JWTAuthen())
 
+	// ---- Public
 	r.POST("/register", Authcontroller.Register)
-
 	r.POST("/login", Authcontroller.Login)
-	//user
-	r.GET("/users", controller.ListUsers)
-	r.GET("/user/:id", controller.GetUser)
-	r.PATCH("/user", controller.UpdateProfile)
-	r.DELETE("/users/:id", controller.DeleteUser)
 
-	//Role
+	// Reference data, identical for everyone
 	r.GET("/roles", controller.ListRoles)
 	r.GET("/role/:id", controller.GetRole)
-
-	//team
-	authorized.GET("/teams", controller.ListTeams)
-	authorized.GET("/team/:id", controller.GetTeam)
-	r.GET("/teams/:user_id", controller.GetAllTeamFromUserID)//
-	authorized.POST("/teams", controller.CreateTeam)
-	authorized.PATCH("/teams", controller.UpdateTeamStatus)
-	authorized.PATCH("/teamname", controller.UpdateTeamName)
-	authorized.DELETE("/team/:id", controller.DeleteTeam)
-
-	//teamstatus
 	r.GET("/teamstatuses", controller.ListTeamStatuses)
 	r.GET("/teamstatus/:id", controller.GetTeamStatus)
-
-	//teammate
-	r.GET("/teammates", controller.ListTeammates)
-	r.GET("/teammate", controller.GetTeammate)
-	r.GET("/teammates/team/:id", controller.GetUserFromTeamID)
-	r.POST("/teammates", controller.CreateTeammate)
-	r.POST("/leaders", controller.CreateLeader)
-	r.DELETE("/teammate/:id", controller.DeleteSelectedTeammate)
-	r.DELETE("/teammates/:id", controller.DeleteAllTeammateByTeamID)
-	r.DELETE("/teammates/user/:id", controller.DeleteAllTeammateByUserID)
-
-	//Payment
-	authorized.GET("/payment/:userID", controller.GetPaymentByUserID)
-	authorized.GET("/payment/edit/:paymentID", controller.GetPaymentByPaymentID)
-	authorized.POST("/payment", controller.CreatePayment)
-	authorized.PATCH("/payment", controller.UpdatePayment)
-	authorized.DELETE("/payment/:paymentID", controller.DeletePayment)
-
-	//Comment
-	r.GET("/comment/:cardID", controller.GetCommentByCardID)
-	r.GET("/comment/edit/:commentID", controller.GetCommentByCommentID)
-	r.POST("/comment", controller.CreateComment)
-	r.PATCH("/comment", controller.UpdateComment)
-	r.DELETE("/comment/:commentID", controller.DeleteCommentByCommentID)
-
-	//tier
 	r.GET("/tier", controller.GetAllTier)
-
-	//bank
 	r.GET("/bank", controller.GetAllBank)
-	//paymentStatus
 	r.GET("/paymentStatus", controller.GetAllPaymentStatus)
+	r.GET("/fonts", controller.ListFont)
+
+	// ---- Signed-in users only
+	api := r.Group("", middleware.JWTAuthen())
+
+	// User
+	api.GET("/users", controller.ListUsers)
+	api.GET("/users/profile", controller.Profile)
+	api.GET("/user/:id", access.Self("id"), controller.GetUser)
+	api.PATCH("/user", access.OwnProfile, controller.UpdateProfile)
+	api.DELETE("/users/:id", access.Self("id"), controller.DeleteUser)
+
+	// Team
+	api.GET("/users/teams", controller.ListTeams)
+	api.GET("/users/team/:id", access.Member(access.Team, "id"), controller.GetTeam)
+	api.GET("/teams/:user_id", access.Self("user_id"), controller.GetAllTeamFromUserID)
+	api.POST("/users/teams", controller.CreateTeam)
+	api.PATCH("/users/teams", access.EditTeam, controller.UpdateTeamStatus)
+	api.PATCH("/users/teamname", access.EditTeam, controller.UpdateTeamName)
+	api.DELETE("/users/team/:id", access.Admin(access.Team, "id"), controller.DeleteTeam)
+
+	// Teammate
+	api.GET("/teammates", controller.ListTeammates)
+	api.GET("/teammates/team/:id", access.Member(access.Team, "id"), controller.GetUserFromTeamID)
+	api.POST("/teammates", access.Invite, controller.CreateTeammate)
+	api.POST("/leaders", access.ClaimNewTeam, controller.CreateLeader)
+	api.DELETE("/teammate/:id", access.RemoveTeammate("id"), controller.DeleteSelectedTeammate)
+	api.DELETE("/teammates/:id", access.Admin(access.Team, "id"), controller.DeleteAllTeammateByTeamID)
+	api.DELETE("/teammates/user/:id", access.Self("id"), controller.DeleteAllTeammateByUserID)
+
+	// Payment
+	api.GET("/users/payment/:userID", controller.GetPaymentByUserID)
+	api.GET("/users/payment/edit/:paymentID", controller.GetPaymentByPaymentID)
+	api.POST("/users/payment", controller.CreatePayment)
+	api.PATCH("/users/payment", controller.UpdatePayment)
+	api.DELETE("/users/payment/:paymentID", controller.DeletePayment)
+
 	// Workspace
-	authorized.GET("/workspace/:id", controller.GetWorkspaceByID)
-	authorized.POST("/workspaces", controller.CreateWorkspace)
-	authorized.PATCH("/workspaces/:id", controller.UpdateWorkspace)
-	authorized.PATCH("/workspaces/:id/remove-image", controller.RemoveWorkspaceImage)
-	authorized.DELETE("/workspaces/:id", controller.DeleteWorkspace)
-	authorized.GET("/workspace_statuses/:id", controller.GetWorkspaceStatusByID)
-	r.GET("/getWorkspaceTeamID/:id", controller.ListWorkspaceByTeamID)
-	authorized.GET("/user/workspaces/:userID", controller.GetUserWorkspaces)
+	api.GET("/users/workspace/:id", access.Member(access.Workspace, "id"), controller.GetWorkspaceByID)
+	api.GET("/users/user/workspaces/:userID", access.Self("userID"), controller.GetUserWorkspaces)
+	api.GET("/getWorkspaceTeamID/:id", access.Member(access.Team, "id"), controller.ListWorkspaceByTeamID)
+	api.GET("/users/workspace_statuses/:id", controller.GetWorkspaceStatusByID)
+	api.POST("/users/workspaces", access.CreateWorkspace, controller.CreateWorkspace)
+	api.PATCH("/users/workspaces/:id", access.EditWorkspace, controller.UpdateWorkspace)
+	api.PATCH("/users/workspaces/:id/remove-image", access.Member(access.Workspace, "id"), controller.RemoveWorkspaceImage)
+	api.DELETE("/users/workspaces/:id", access.Member(access.Workspace, "id"), controller.DeleteWorkspace)
 
 	// Project
-	authorized.POST("/createProjects", controller.CreateProject)
-	authorized.GET("/getProject/:id", controller.GetProject)
-	authorized.GET("/listProjects/:id", controller.ListProject)
-	authorized.GET("/archivedProjects/:id", controller.ListArchivedProject)
-	authorized.PATCH("/updateProject", controller.UpdateProject)
+	api.POST("/users/createProjects", access.CreateProject, controller.CreateProject)
+	api.GET("/users/getProject/:id", access.Member(access.Project, "id"), controller.GetProject)
+	api.GET("/users/listProjects/:id", access.Member(access.Workspace, "id"), controller.ListProject)
+	api.GET("/users/archivedProjects/:id", access.Self("id"), controller.ListArchivedProject)
+	api.PATCH("/users/updateProject", access.EditProject, controller.UpdateProject)
+	api.GET("/doneAndAllCards/:projectID", access.Member(access.Project, "projectID"), controller.GetDoneAndAllCards)
 
-	//Card
-	r.GET("/doneAndAllCards/:projectID", controller.GetDoneAndAllCards)
+	// Project history
+	api.POST("/createProjectHistory", access.RecordHistory, controller.CreateProjectHistory)
+	api.PATCH("/updateProjectHistory", access.RecordHistory, controller.UpdateProjectHistory)
+	api.GET("/getRecentProjectUserID/:id", access.Self("id"), controller.ListRecentProjectByUserID)
 
-	// ProjectHistory
-	r.POST("/createProjectHistory", controller.CreateProjectHistory)
-	r.PATCH("/updateProjectHistory", controller.UpdateProjectHistory)
-	r.GET("/getRecentProjectUserID/:id", controller.ListRecentProjectByUserID)
+	// Project setting
+	api.GET("/backgrounds", controller.ListBackground)
+	api.POST("/backgrounds", controller.UploadBackground)
+	api.DELETE("/backgrounds/:id", access.DeleteBackground("id"), controller.DeleteBackgroundUpload)
+	api.GET("/background/bySettingID/:id", controller.GetBackgroundBySettingID)
+	api.GET("/font/bySettingID/:id", controller.GetFontBySettingID)
+	api.POST("/createSettings", access.MemberByQuery(access.Project, "projectId"), controller.CreateSetting)
+	api.PATCH("/updateSetting", access.MemberByQuery(access.Project, "projectId"), controller.UpdateSetting)
 
-	// ProjectSetting
-	r.GET("/backgrounds", controller.ListBackground)
-	r.GET("/fonts", controller.ListFont)
-	r.POST("/backgrounds", controller.UploadBackground)
-	r.POST("/createSettings", controller.CreateSetting)
-	r.PATCH("/updateSetting", controller.UpdateSetting)
-	r.GET("/background/bySettingID/:id", controller.GetBackgroundBySettingID)
-	r.GET("/font/bySettingID/:id", controller.GetFontBySettingID)
-	r.DELETE("/backgrounds/:id", controller.DeleteBackgroundUpload)
+	// List
+	api.GET("/users/projectGetListsFromID/:projectId", access.Member(access.Project, "projectId"), controller.GetListsFromID)
+	api.GET("/users/getListsFromID/:listIDForMenu", access.Member(access.List, "listIDForMenu"), controller.GetListFromID)
+	api.POST("/users/createList/:projectId", access.Member(access.Project, "projectId"), controller.CreateList)
+	api.PATCH("/users/updateList", access.EditList, controller.UpdateList)
+	api.DELETE("/users/deleteListFromID/:ListId", access.Member(access.List, "ListId"), controller.DeleteList)
 
-	
+	// Card
+	api.GET("/users/projectGetCardsFromListID/:listID", access.Member(access.List, "listID"), controller.GetCardFromListID)
+	api.GET("/users/getCardFromID/:cardIDForMenu", access.Member(access.Card, "cardIDForMenu"), controller.GetCardFromID)
+	api.POST("/users/projectCreateCardFromListID/:listID", access.Member(access.List, "listID"), controller.CreateCard)
+	api.PATCH("/users/updateCard", access.EditCard, controller.UpdateCard)
+	api.DELETE("/users/deleteCardFromID/:CardId", access.Member(access.Card, "CardId"), controller.DeleteCard)
 
-	authorized.GET("/readall", Controller.ReadAll)
-	authorized.GET("/profile", Controller.Profile)
+	// Comment
+	api.GET("/comment/:cardID", access.Member(access.Card, "cardID"), controller.GetCommentByCardID)
+	api.GET("/comment/edit/:commentID", access.Member(access.Comment, "commentID"), controller.GetCommentByCommentID)
+	api.POST("/comment", access.WriteComment, controller.CreateComment)
+	api.PATCH("/comment", access.EditComment, controller.UpdateComment)
+	api.DELETE("/comment/:commentID", access.CommentAuthor("commentID"), controller.DeleteCommentByCommentID)
 
-	// authorized.POST("/createProjects", Controller.CreateProject)
-	// authorized.GET("/getProject/:id", Controller.GetProject)
-	authorized.GET("/listProjects", Controller.ListProject)
+	// Deadline
+	api.GET("/users/projectGetDeadlineFromID/:projectId", access.Member(access.Project, "projectId"), controller.GetdeadlineFromProjectID)
+	api.POST("/users/createDeadlineFromCalendarID", access.CreateDeadline, controller.CreateDeadline)
+	api.DELETE("/users/deleteDeadlineFromID/:DeadlineId", access.Member(access.Deadline, "DeadlineId"), controller.DeleteDeadline)
 
-	//list
-	authorized.GET("/projectGetListsFromID/:projectId", Controller.GetListsFromID)
-	authorized.GET("/getListsFromID/:listIDForMenu", Controller.GetListFromID)
-	authorized.POST("/createList/:projectId", Controller.CreateList)
-	authorized.DELETE("/deleteListFromID/:ListId", Controller.DeleteList)
-	authorized.PATCH("/updateList", Controller.UpdateList)
-
-	//card
-	authorized.GET("/projectGetCardsFromListID/:listID", Controller.GetCardFromListID)
-	authorized.POST("/projectCreateCardFromListID/:listID", Controller.CreateCard)
-	authorized.DELETE("/deleteCardFromID/:CardId", Controller.DeleteCard)
-	authorized.PATCH("/updateCard", Controller.UpdateCard)
-	authorized.GET("/getCardFromID/:cardIDForMenu", Controller.GetCardFromID)
-
-
-	//deadline
-	authorized.GET("/projectGetDeadlineFromID/:carlendarId", Controller.GetdeadlineFromProjectID)
-	authorized.POST("/createDeadlineFromCalendarID", Controller.CreateDeadline)
-	authorized.DELETE("/deleteDeadlineFromID/:DeadlineId", Controller.DeleteDeadline)
-
-	
-	// r.Run("localhost: "+ PORT)
-	r.Run()
-
+	return r
 }
 
 func CORSMiddleware() gin.HandlerFunc {

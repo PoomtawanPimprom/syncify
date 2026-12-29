@@ -17,15 +17,6 @@ type UserUpdate struct {
 	Bio		 string		`valid:"stringlength(0|500)~คำอธิบายตนเองยาวเกินไป โปรดกรอกน้อยกว่า 500 ตัวอักษร"`
 	Email string		`gorm:"uniqueIndex" valid:"email"`
 	PhoneNumber string	`valid:"matches(^[0]\\d{9}$)~เบอร์โทรไม่ถูกต้อง"`
-	Password string 
-}
-
-func ReadAll(c *gin.Context) {
-	db := entity.DB()
-	var users []entity.User
-	db.Find(&users)
-	c.JSON(http.StatusOK, gin.H{"status": "ok", "message": "User read success", "users": users})
-
 }
 
 func Profile(c *gin.Context) {
@@ -49,7 +40,8 @@ func GetUser(c *gin.Context) {
 // GET /users
 func ListUsers(c *gin.Context) {
 	var users []entity.User
-	if err := entity.DB().Raw("SELECT * FROM users").Find(&users).Error; err != nil {
+	// Used to pick people to invite: leave out phone numbers and other private data
+	if err := entity.DB().Select("id", "user_name", "full_name", "email", "profile_pic").Find(&users).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

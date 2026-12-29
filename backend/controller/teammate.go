@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/mumu3007/team02/access"
 	"github.com/mumu3007/team02/entity"
 	"gorm.io/gorm/clause"
 )
@@ -52,21 +53,11 @@ func CreateTeammate(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": newTeammate})
 }
 
-// GET /teammate/:id
-func GetTeammate(c *gin.Context) {
-	var teammates entity.Teammate
-	// id := c.Param("id")
-	if err := entity.DB().Raw("SELECT * FROM teammates WHERE team_id = ?", 1).Find(&teammates).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{"data": teammates})
-}
-
 // GET /teammates
 func ListTeammates(c *gin.Context) {
 	var teammates []entity.Teammate
-	if err := entity.DB().Joins("User").Joins("Team").Joins("Role").Find(&teammates).Error; err != nil {
+	myTeams := entity.DB().Model(&entity.Teammate{}).Select("team_id").Where("user_id = ?", access.UserID(c))
+	if err := entity.DB().Joins("User").Joins("Team").Joins("Role").Where("teammates.team_id IN (?)", myTeams).Find(&teammates).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
