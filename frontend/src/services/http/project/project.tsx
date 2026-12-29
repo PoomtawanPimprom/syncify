@@ -55,6 +55,7 @@ async function ListProjectByWorkspaceID(id: number) {
       if (res.data) {
         return res.data;
       } else {
+        // The pages show an error message for false, and an empty list for []
         return false;
       }
     });
@@ -79,7 +80,7 @@ async function ListArchivedProject(userId: number) {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 

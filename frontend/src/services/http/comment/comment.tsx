@@ -16,7 +16,7 @@ async function GetCommentByCardID(cardID: number) {
       if (res.data) {
         return res.data;
       } else {
-        return false;
+        return [];
       }
     });
 

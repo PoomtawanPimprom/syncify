@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, useLocation } from "react-router-dom";
 import { Route, Routes } from "react-router-dom";
 
 import Router from "./pages/router/Router";
@@ -26,8 +26,21 @@ import MyProject from "./pages/project/myProject/myProject";
 import Workspace from "./pages/workspace/Workspace";
 
 
+// Pages for signed-in users. The server checks every request; this only avoids
+// showing a page that cannot load anything.
+function RequireLogin() {
+  return localStorage.getItem("token") ? <Outlet /> : <Navigate to="/login" replace />;
+}
 
-import ProjectSetting from './pages/setting/ProjectSetting';
+// The project comes from the navigation state, which is missing when the URL is
+// opened directly. The board reads the ID from localStorage, so set it for every
+// way of getting here, and start with a fresh page for each project.
+function OpenProject() {
+  const projectID = (useLocation().state as { projectID?: number } | null)?.projectID;
+  if (!projectID) return <Navigate to="/dashboard" replace />;
+  localStorage.setItem("projectId", String(projectID));
+  return <ProjectPage key={projectID} />;
+}
 
 function App() {
   return (
@@ -36,6 +49,14 @@ function App() {
         <Routes>
           {/* Router */}
           <Route path="/router" element={<Router />} />
+          {/* register */}
+          <Route path="/register" element={<Register />} />
+          {/* Login */}
+          <Route path="/login" element={<Login />} />
+          {/* Home */}
+          <Route path="/" element={<Home />} />
+
+          <Route element={<RequireLogin />}>
 
           {/* Team */}
           <Route path="/createteam" element={<CreateButtonPage />} />
@@ -55,24 +76,16 @@ function App() {
 
           {/* Project */}
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/projectPage" element={<ProjectPage />} />
+          <Route path="/projectPage" element={<OpenProject />} />
           <Route path="/myProject" element={<MyProject />} />
 
           {/* Workspace */}
           <Route path="/workspace" element={<Workspace />} />
           {/* ProjectWorkspace*/}
 
-
-          {/* register */}
-          <Route path="/register" element={<Register />} />
-          {/* Login */}
-          <Route path="/login" element={<Login />} />
-          {/* Home */}
-          <Route path="/" element={<Home />} />
-
           <Route path='/calendar' element={<MyCalendar />} />
 
-          {/* <Route path='/projectSetting' element={<ProjectSetting />} /> */}
+          </Route>
         </Routes>
       </div>
     </BrowserRouter>
