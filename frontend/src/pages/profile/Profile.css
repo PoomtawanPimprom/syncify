@@ -1,0 +1,252 @@
+.profile{
+  background-color: #1D2125;
+  min-height: 100vh;
+}
+
+.profile-header-container{
+    border-bottom-style: solid;
+    border-bottom-width: thin ;
+    border-bottom-color: #384148;
+    padding: 0.5rem 7rem 2.5rem 7rem;
+}
+
+.profile-remove-button{
+    padding-top: 17px;
+}
+
+.profile-name button{
+
+    color: #bfcbdb;
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+.profile-name button:hover{
+
+    color: #f8b203;
+}
+
+.personal-info h1{
+    color: #bfcbdb;
+    font-weight: 700;
+    font-size: 32px;
+}
+
+.profile-info-box{
+    display: flex;
+    align-items: center;
+    padding: 2rem 2rem 0rem 2rem;
+}
+
+
+.no-pic{
+    color:white;
+    font-size: 30px;
+}
+
+.profile-info-box .profile-pic{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 100%;
+    width: 100px;
+    height: 100px;
+    
+}
+
+.profile-info-box .profile-pic:hover{
+    cursor:pointer;
+    opacity:50%;
+}
+
+.profile-info-box .profile-pic img{
+    border-radius: 100%;
+    width: 100px;
+    height: 100px;
+    border: 2px solid white;
+}
+
+.user-profile{
+    border: 1px solid;
+}
+
+.profile-name{
+    color: #bfcbdb;
+    padding-left: 2rem;
+}
+
+.profile-name h2{
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.profile-name p{
+    font-size: 14px;
+    text-align: start;
+}
+
+.upload-input{
+    padding: 0 0 0 9rem;
+}
+.profile-tier{
+    text-align: center;
+    color: #9aa8b6;
+    margin-left: 20px;
+    margin-bottom: 17px;
+    width: 5rem;
+}
+
+.profile-tier h2{
+    padding: 0.25rem;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.manage-box{
+    display: flex;
+    justify-content: center;
+    width:100%;
+    margin-top: 0.7rem;
+    margin-bottom: 0.5rem;
+}
+
+.main-box{
+    width: 70%;
+    display: flex;
+    justify-content: space-between;
+}
+
+.main-box h2{
+    color: #bfcbdb;
+    font-size: 22px;
+    font-weight: 500;
+    text-align: start;
+}
+
+.main-box h3{
+    color: #bfcbdb;
+    font-size: 20px;
+    font-weight: 500;
+    padding: 5px 0px;
+    border-bottom-style: solid;
+    border-bottom-width: thin ;
+    border-bottom-color: #384148;
+    text-align: start;
+}
+
+.main-box h4{
+    color: #bfcbdb;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: start;
+}
+
+.about-box{
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+    text-align: start;
+    width: 40%;
+}
+
+.about-detail{
+    padding-left: 1.5rem;
+    padding: 0.5rem 0 0 2rem;
+}
+
+.contact-box{
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+    text-align: start;
+    width: 40%;
+}
+
+.contact-detail{
+    padding-left: 1.5rem;
+    padding: 0.5rem 0 0 1.5rem;
+}
+
+.username-input{
+    margin: 0px 0px 20px 0px;
+    border: 2px solid #384148;
+    border-radius: 3px;
+    background-color: #22272b;
+    width:60%;
+    height: 40px;
+    color:#9aa8b6;
+    padding: 0px 10px;
+    font-size: 14px;
+}
+
+.username-input:focus{
+    color:#bfcbdb;
+}
+
+
+.bio-input{
+    margin: 0px 0px 20px 0px;
+    border: 2px solid #384148;
+    border-radius: 3px;
+    background-color: #22272b;
+    width:90%;
+    min-height: 72px;
+    color:#9aa8b6;
+    resize: vertical;
+    padding: 10px 10px;
+    font-size: 14px;
+}
+  
+.bio-input:focus{
+    color:#bfcbdb;
+}
+
+.profile-button-container{
+    width: 15%;
+    margin-top: 6%;
+}
+
+.profile-button-container button{
+    width: 100%;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+
+}
+
+.profile-save-button{   
+    background-color: #7ba6e3;
+    margin-top: 10px;
+    height: 30px;
+
+}
+
+.profile-cancel-button{
+    background-color: #bfcbdb;
+    margin-top: 10px;
+    height: 30px;
+}
+
+.profile-delete-user{
+    display: flex;
+    justify-content: end;
+    margin-right: 15px;
+    margin-left: 15px;
+}
+
+.profile-delete-user p{
+    text-decoration: underline;
+    font-size: 15px;
+}
+
+
+.profile-delete-user p:hover{
+    cursor: pointer;
+}
+
+.profile-delete-user .profile-password{
+   color: white;
+}
+.profile-delete-user .profile-delete-user-text{
+   color: red;
+}

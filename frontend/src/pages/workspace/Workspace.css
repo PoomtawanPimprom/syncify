@@ -1,0 +1,501 @@
+.cards-containerWs1 {
+  display: flex;
+  flex-direction: row; 
+}
+
+.card-syncify {
+  border-radius: 18px;
+  background-color: #676F9D;
+  width: 950px;
+  height:  503px;
+  margin-left: 10px ;
+  margin-top: 113px;
+  position: relative;
+}
+
+.card-syncify span{
+  font-size: 50px;
+  font-weight: bold;
+  color: #000000;
+  position: absolute;
+  left: 40px;
+  top: 30px; 
+}
+
+.card-syncify h1{
+  font-size: 35px;
+  font-weight: 700;
+  font-style: italic;
+  color: #000000;
+  position: absolute;
+  left: 75px;
+  top: 140px; 
+  display: block; 
+  width: 470px;
+}
+
+.card-syncify h2{
+  font-size: 29px;
+  font-weight: 700;
+  font-style: italic;
+  position: absolute;
+  left: 80px;
+  bottom: 20px; 
+  display: block; 
+  width: 740px;
+}
+
+.box-1 {
+  width: 110px;
+  height: 130px;
+  background-color: #D9D9D9;
+  position: absolute;
+  right: 200px;
+  top: 40px;
+  border-radius: 10px;
+}
+
+.box-2 {
+  width: 150px;
+  height: 100px;
+  background-color: #D9D9D9;
+  position: absolute;
+  right: 20px;
+  top: 55px;
+  border-radius: 10px;
+}
+
+.box-3 {
+  width: 210px;
+  height: 90px;
+  background-color: #D9D9D9;
+  position: absolute;
+  right: 40px;
+  top: 200px;
+  border-radius: 10px;
+}
+
+.card-syncifyimage {
+  border-radius: 18px;
+  background-color: #676F9D;
+  width: 520px;
+  height:  626px;
+  margin-left: 50px ;
+  margin-top: 113px;
+  background-image: url('https://img.freepik.com/free-vector/teamwork-people-with-puzzle-pieces_24877-54950.jpg?w=740&t=st=1706902084~exp=1706902684~hmac=1b661d18e915f9760c706ecef34b246ee8940c5a1278bc80e466e8150cb21326'); /* เปลี่ยน path/to/your/image.jpg เป็นที่อยู่ของรูปภาพที่คุณต้องการใช้ */
+  background-size: cover; 
+  background-position: center; 
+  background-repeat: no-repeat; 
+}
+
+.cards-containerWs2 {
+  position: relative; 
+  margin-left: 0px;
+  gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); 
+}
+
+.card-workspace {
+  box-sizing: border-box;
+  border-radius: 18px;
+  background-color: #D9D9D9;
+  border: 2.5px solid white;
+  box-shadow: 12px 17px 51px rgba(78, 78, 78, 0.22);
+  width: 680px;
+  height:  340px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between; 
+  align-items: center; 
+  transition: all 0.5s;
+}
+
+.card-workspace:hover {
+  border: 2.5px solid black;
+}
+
+.icon-setting {
+  position: relative;
+  font-size: 40px;
+  top: 140px;
+  right: 20px;
+}
+
+.icon-setting:hover {
+  box-shadow: inset 5px 5px 5px #c4c4c4,
+              inset -5px -5px 5px #ffffff;
+  border-radius: 5px;            
+}
+
+.card-button {
+  position: relative; 
+  width: 680px;
+  height:  340px;
+  border-radius: 18px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.212);
+  cursor: pointer;
+  z-index: 1;
+  transition: all .4s;
+  background-color: #e4e4e4;
+ }
+ 
+.card-button-control {
+  position: absolute; 
+  bottom: 0; 
+  left: 0; 
+  width: 100%;
+  height: 55px;
+  border-radius: 0 0 18px 18px; 
+  background-color: #e4e4e4;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  padding: 4px;
+}
+
+.button-control {
+  background-color: #e4e4e4;
+  border: none;
+  border-radius: 10px;
+  box-shadow: inset 5px 5px 5px #c4c4c4,
+              inset -5px -5px 5px #ffffff;
+  color: #333;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 3px;
+  padding: 10px;
+  text-transform: uppercase;
+
+}
+
+.button-control:hover {
+  box-shadow: none;
+}
+
+.edit {
+  font-size: 16px;
+  color: #7ba6e3;
+  width: 232px;
+}
+.edit:hover {
+  background-color: #7ba6e3;
+  color: #e4e4e4;
+}
+
+.delete {
+  font-size: 16px;
+  color: rgb(226, 109, 109);
+  width: 232px;
+}
+.delete:hover {
+  background-color: rgb(226, 109, 109);
+  color: #e4e4e4;
+}
+
+.disabled {
+  font-size: 16px;
+  color: #2D3250;
+  width: 232px;
+}
+.disabled:hover {
+  background-color: #2D3250;
+  color: #e4e4e4;
+}
+
+.container-workspace-image {
+  overflow: hidden;
+  width: 310px;
+  height: 300px;
+  padding-left: 24px;
+  border-radius: 18px;
+  position: relative;
+}
+
+.container-workspace-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 18px;
+}
+
+.workspace-info {
+  position: relative;
+  flex: 1; 
+  padding: 20px;
+}
+
+.workspace-info h1 {
+  font-size: 30px;
+  color: #08090a;
+  position: absolute;
+  top: -120px;
+  left: 25px;
+  display: block;
+  word-wrap: break-word;
+  width: 300px;
+}
+
+.workspace-info h2 {
+  font-size: 18px;
+  color: #333;
+  position: absolute;
+  top: -60px;
+  left: 30px;
+  display: block;
+  word-wrap: break-word;
+  width: 300px;
+}
+
+
+.workspace-info p {
+  font-size: 16px;
+  color: #79848f;
+  position: absolute;
+}
+
+.workspace-info p:nth-of-type(1) {
+  top: 70px;
+  left: 30px;
+}
+
+.workspace-info p:nth-of-type(2) {
+  top: 100px; 
+  left: 30px;
+}
+
+.workspace-info p:nth-of-type(3) {
+  top: 130px; 
+  left: 30px;
+}
+
+.card-button:nth-child(2n+1) {
+  margin-top: 30px;
+}
+
+
+.card-button:nth-child(2n) {
+  margin-top: 70px;
+}
+
+.card-Createworkspace {
+  border-radius: 18px;
+  background-color: #505050;
+  width: 680px;
+  height:  340px;
+  display: flex;
+  justify-content: center; 
+  align-items: center; 
+  cursor: pointer;
+}
+.card-Createworkspace h1{
+  text-decoration: none;
+  color: #fff;
+  font-family: 'PT Sans', sans-serif;
+  letter-spacing: 2px;
+  font-size: 22px; 
+  cursor: pointer;
+}
+
+.card-Createworkspace:nth-child(2n+1) {
+  margin-top: 20px;
+}
+
+.card-Createworkspace:nth-child(2n) {
+  margin-top: 60px;
+}
+
+.create-workspace-button {
+  text-decoration: none;
+  color: #fff;
+  font-family: 'PT Sans', sans-serif;
+  letter-spacing: 2px;
+  font-size: 24px;
+}
+
+.create-workspace-button h1{
+  text-decoration: none;
+  color: #fff;
+  font-family: 'PT Sans', sans-serif;
+  letter-spacing: 2px;
+  font-size: 24px;
+}
+
+.custom-modal {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width: 566px; 
+  height: 634px; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 3;
+}
+  
+.modal-content {
+  position: relative;
+  background: #22272b;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  width: 566px;
+  height: 634px;
+  margin-right: 50px;
+  margin-bottom: 100px;
+  display: flex;
+  align-items: flex-end;  
+  color: #bfcbdb; 
+}
+.modal-content h1{
+  position: absolute; 
+  color: #bfcbdb; 
+  font-size: 24px;
+  top: 20px;
+}
+
+.input-Name {
+  border: 1px solid #9aa8b6;
+  border-radius: 3px;
+  padding: 8px;
+  color: #9aa8b6; 
+  background-color: #22272b;
+  width: 260px;
+  position: relative;
+  bottom: -3px;
+}
+
+.input-Name:focus {
+  border: 1px solid #9aa8b6;
+  border-radius: 3px;
+  padding: 8px;
+  color: #9aa8b6; 
+  background-color: #22272b;
+  width: 260px;
+  position: relative;
+  bottom: -3px;
+}
+
+.Workspace-select {
+  border: 1px solid #9aa8b6;
+  border-radius: 3px;
+  padding: 8px;
+  color: #9aa8b6; 
+  background-color: #22272b;
+  width: 260px;
+  position: relative;
+  top: -10px;
+}
+
+.Workspace-select:focus {
+  border: 1px solid #9aa8b6;
+  border-radius: 3px;
+  padding: 8px;
+  color: #9aa8b6; 
+  background-color: #22272b;
+  width: 260px;
+  position: relative;
+  top: -10px;
+}
+
+
+.option {
+  color: #9aa8b6; 
+  background-color: #22272b;
+}
+
+.label {
+  position: relative;
+  color: #bfcbdb;
+  bottom: -6px;
+  left: 5px;
+}
+.button-cancel,
+.button-create,
+.button-update,
+.button-delete{
+  margin-top: 8px; 
+  padding: 10px 15px; 
+  color: #333;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #7ba6e3;
+}
+  
+.disbled-container {
+  position: relative;
+  margin-top: 60px; 
+  margin-left: 60px;
+}
+
+.button-disbled {
+  width: 20em;
+  height: 2.5em;
+  border: 3px ridge #7ba6e3;
+  outline: none;
+  background-color: transparent;
+  color: white;
+  transition: 1s;
+  border-radius: 0.3em;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.button-disbled:hover {
+  box-shadow: inset 0px 0px 25px #7ba6e3;
+}
+
+.list-disbled {
+  background-color: #bfcbdb;
+  width: 1000px;
+  margin-left: 240px;
+  margin-top: 20px;
+}
+
+.header-workspace {
+  font-size: 30px;
+  font-weight: bold;
+  color: #1f1e1e;
+}
+.disbled-name{
+  font-size: 27px;
+  font-weight: bolder;
+  color: #333;
+}
+
+.disbled-status{
+  font-size: 16px;
+  color: #606770;
+}
+
+.button-open {
+  position: absolute;
+  width: 110px;
+  height: 30px;
+  background-color: #7ba6e3;
+  margin-inline: 800px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: #333;
+}
+
+.custom-ok-button {
+  width: 110px;
+  height: 30px;
+  background-color: #7ba6e3;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: #333;
+}
+

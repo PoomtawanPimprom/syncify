@@ -1,0 +1,450 @@
+/*-------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------
+color 
+    Head: #bfcbdb
+    Sub: #9aa8b6
+    Background: #22272b
+*/
+.create-team{
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  /* justify-content: center;
+  align-items: center; */
+}
+
+.createteam-item{
+  margin-top: 140px;
+  height: 470px;
+  width: 66%;
+}
+
+.create-butt{
+  text-decoration: none;
+  height: 100px;
+  color: #000000;
+}
+
+.team-item{
+  margin-top: 55px;
+  margin-left: 260px;
+  max-height: max-content;
+  width: 50%;
+  background-color: #22272b;
+  text-align: start;
+  border-radius: 8px;
+  border-style: solid;
+  border: 1px solid #bfcbdb; 
+}
+
+.x{
+  text-align: end;
+  padding: 3px 10px 0px 0px;
+  color: white;
+}
+
+.x a{
+  color: #bfcbdb;
+}
+
+.x a:hover{
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.team-in-item{
+  padding: 0.5rem 4rem 2rem 3rem;
+}
+.teamname-container{
+  margin-top: 10px;
+}
+
+.teamdescription-container{
+  margin-top: 20px;
+}
+
+.teamstatus-container{
+  margin-top: 5px;
+}
+
+.teamname-inputbar1{
+  border: 2px solid #384148;
+  border-radius: 3px;
+  background-color: #22272b;
+  width:100%;
+  height: 48px;
+  color:#bfcbdb;
+  font-size: 13px;
+  padding: 0px 10px;
+  margin-bottom: 5px;
+}
+
+.teamname-inputbar1::placeholder{
+  border-radius: 5px;
+  width:75%;
+  color:#9aa8b6;
+  font-size: 13px;
+}
+
+.description-input{
+  border: 2px solid #384148;
+  border-radius: 3px;
+  background-color: #22272b;
+  width:100%;
+  font-size: 13px;
+  min-height: 48px;
+  max-height: 48px;
+  color:#bfcbdb;
+  resize: vertical;
+  padding: 10px 10px;
+}
+
+.description-input::placeholder{
+  color:#9aa8b6;
+  font-size: 13px;
+}
+
+.dropdown-teamstatus{
+  border: 2px solid #384148;
+  border-radius: 3px;
+  background-color: #22272b;
+  width:60%;
+  height: 48px;
+  color:#9aa8b6;
+  padding: 0px 10px;
+  font-size: 13px;
+  margin-bottom: 30px;
+}
+
+.dropdown-teamstatus option{
+  font-size: 15px;
+
+}
+
+.team-item h1{
+  color: #bfcbdb;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 10px;;
+}
+
+.team-item h2{
+  color: #bfcbdb;
+  font-size: small;
+  font-weight:700;
+  margin-bottom: 5px;
+}
+
+/* .team-item t{
+  color: #bfcbdb;
+  font-size: small;
+  font-weight:700;
+  margin-top: 20px;
+  margin-bottom: 5px;
+} */
+
+.team-item p{
+  color: #9aa8b6;
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.team-item sub{
+  display: block;
+  color: #bfcbdb;
+  font-size: 11px;
+  margin-top: 8px;
+  margin-bottom: 15px;
+}
+
+.text-in-container{
+  padding-top: 5px;
+  margin-left: 96%;
+  height: 5%;
+}
+
+.image-container{
+  display: flex;
+  justify-content: center;
+  padding-top: 10%;;
+  height: 95%;
+}
+
+.image-container img{
+  width: 70%;
+  height: 80%;
+}
+
+.continue-button{
+  width: 100%;
+  height: 48px;
+  border: 2px solid #384148;
+  background-color: #22272b;
+  /* border-color: #789bc9; */
+  border-radius: 5px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: none;
+  transition: 0.2s;
+}
+
+.continue-button:hover{
+  color: white;
+  background-color: #4096ff;
+  /* border-color: #789bc9; */
+
+}
+
+/*-------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------
+color 
+    Head: #bfcbdb
+    Sub: #9aa8b6
+    Background: #22272b
+*/
+.inviteteam-item{
+  margin-top: 140px;
+  display: flex;
+  /* justify-content: center;
+  align-items: center; */
+  height: 550px;
+
+}
+
+/* .invite-container{
+  display: flex;
+  height: 90%;
+  width: 100%;
+  border-style: solid;
+  border-width:thin;
+  border-color:  #384148;
+  border-radius: 8px;
+} */
+
+.invite-item{
+  margin-top: 55px;
+  margin-left: 260px;
+  height: 90%;
+  width: 54%;
+  background-color: #22272b;
+  border-radius: 8px;
+  text-align: start;
+  border: 1px solid #bfcbdb; 
+}
+
+.invite-in-item{
+  padding: 2rem 2rem 1rem 2rem;
+}
+
+.invite-item h1{
+  color: #bfcbdb;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 10px;;
+}
+
+.invite-item p{
+  color: #9aa8b6;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.invite-item h2{
+  color: #bfcbdb;
+  font-size: small;
+  font-weight:700;
+  margin-top: 20px;
+  margin-bottom: 5px;
+}
+
+.teammate-inputbar2{
+  overflow-y: auto;
+  max-height: 100px;
+  border: 2px solid #384148;
+  border-radius: 3px;
+  background-color: #22272b;
+  max-width: 430px;
+  height: max-content;
+  color:#bfcbdb;
+}
+
+.teammate-inputbar2:focus{
+  border: 1px solid #006aff;
+}
+
+.teammate-inputbar2::placeholder{
+  border-radius: 5px;
+  width:10%;
+  color:#9aa8b6;
+}
+
+.teammate-inputbar2 div{
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 6px 9px 6px 6px;
+  margin: 8px 4px;
+  color: #bfcbdb;
+  background-color:#2c3339;
+}
+
+.teammate-inputbar2 p{
+  font-size: 14px;
+  margin-top: -0.5px;
+  margin-left: 3px;
+}
+
+.teammate-inputbar2 button{
+  font-size: 14px;
+  margin-left: 9px;
+  border: transparent;
+  background: none;
+  color:#bfcbdb;
+}
+
+.teammate-inputbar2 button:hover{
+  margin-left: 9px;
+  border: transparent;
+  background: none;
+  color:#7ba6e3;
+}
+
+.inputusername{
+  flex-grow: 1;
+  height:50px;
+  padding: 0px 10px;
+  color:#9aa8b6;
+  font-size: 14px;
+  appearance: none;
+  border: none;
+  outline: none;
+  background: none;
+  -webkit-appearance: none;
+}
+
+.inputusername:focus{
+  outline: none;
+  background: none;
+}
+
+.inputusername::placeholder{
+  font-size: 14px;
+  color:rgb(123, 123, 123);
+}
+
+.maybe-thisguy{
+  border: 0.5px solid #bfcbdb;
+  background-color: #575757;
+}
+
+.listuser{
+  color: #9aa8b6;
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+
+.listuser:hover{
+  margin-bottom: 3px;
+  background-color: #575757;
+}
+
+.sub-container{
+  display: flex;
+  margin-top: 8px;
+  margin-bottom: 30px;
+}
+
+.pro-tip{
+  color: #bfcbdb;
+  font-size: 14px;
+  font-weight: bold;
+  margin-right: 5px;
+  margin-top: 5px;
+}
+
+.pro-main{
+  color: #bfcbdb;
+  font-size: 14px;
+    margin-top: 5px;
+}
+
+.create-button{
+  width: 100%;
+  height: 48px;
+  background-color: #4096ff;
+  margin-top: 10px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight:600;
+  margin-bottom: 10px;
+  letter-spacing: 0.3px;
+  color: white;
+  transition: 0.2s;
+}
+
+.create-button:hover{
+  color:white;
+  background-color: #2067bc;;
+}
+
+.mid-text{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.later-text{
+  font-size: 14px;
+  color: #bfcbdb;
+}
+
+
+
+.invite-item .inputandtable table:not(:empty){
+  display: block;
+  position: absolute;
+  z-index: 1;
+  background-color: #22272b;
+  overflow-y: scroll;
+  margin-top: 5px;
+  border: 0.1px solid #bfcbdb;
+  border-radius: 3px;
+  width:28.1%;
+  max-height: 23.4% ;
+  padding: 5px 10px 5px 5px;
+
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  box-shadow: inset 0 0 5px grey; 
+  border-radius: 10px;
+}
+ 
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #9aa8b6; 
+  border-radius: 10px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #bfcbdb; 
+}
+
+
+/*-------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------
+
+}
+*/

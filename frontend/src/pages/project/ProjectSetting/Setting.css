@@ -1,0 +1,17 @@
+.content {
+    color: #fff;
+    background-color: #383838;
+    height: 86.6%;
+    overflow: hidden; 
+    position: relative;
+}
+
+.header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    height: 10rem;
+    background-color: #ffffff;
+    padding: 0 80rem;
+    margin-bottom: 2rem;
+}

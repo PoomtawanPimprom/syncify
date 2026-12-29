@@ -1,0 +1,24 @@
+.create-button-page {
+  background-color: #1d2125;
+  min-height: 100vh;
+}
+
+.create-button-main {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  align-items: center;
+  gap: 10px;
+}
+
+.create-all-con {
+  display: flex;
+}
+
+.create-next-button {
+  background-color: white;
+}
+
+.dropdown-team option {
+  font-size: 14px;
+}

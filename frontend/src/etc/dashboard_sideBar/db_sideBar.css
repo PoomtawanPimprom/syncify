@@ -1,0 +1,94 @@
+/* .sidebar-button {
+   margin-bottom: 20px;
+}
+
+.sidebar-button button{
+    color: white;
+    min-width: 256px;
+    padding: 0.3rem 4rem;
+    background-color: #1c2b41;
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+
+.sidebar-button button:hover{
+    background-color: rgb(86, 107, 140);
+
+} */
+.listteam-bar {
+  background-color: #2b3137;
+  min-height: 91.5vh;
+  overflow-y: hidden;
+}
+
+.listteam-bar {
+  width: 300px;
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0rem 3rem;
+}
+
+.listteam-container {
+  max-width: 85%;
+}
+
+.listteam-container h1 {
+  color: white;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.user-team-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #1c2b41;
+  background-color: white;
+  border-radius: 5px;
+  min-width: 256px;
+  max-width: max-content;
+  padding: 5px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.user-team-box:hover {
+  background-color: #3b444a;
+  color: white;
+}
+
+.listteam-header{
+  display: flex;
+  align-items: center;
+  padding-bottom: 1rem;
+  gap: 15px;
+  width: 100%;
+}
+
+.listteam-header button{
+  color: white;
+  height: 2rem;
+  background-color: #4096ff;
+  padding: 0rem 0.5rem;
+  border-radius: 0.5rem;
+}
+
+
+.sidebar-button {
+   margin-bottom: 20px;
+}
+
+.sidebar-button button{
+    color: black;
+    min-width: 256px;
+    padding: 0.3rem 4rem;
+    background-color: white;
+    border-radius: 5px;
+    margin-bottom: 5px;
+}
+
+.sidebar-button button:hover{
+    background-color: #3b444a;
+    color: white;
+}

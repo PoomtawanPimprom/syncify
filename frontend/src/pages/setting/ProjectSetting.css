@@ -1,0 +1,235 @@
+
+.setting-content {
+    position: relative;
+    top: 50px;
+}
+
+.setting-content h2{
+    position: relative;
+    padding-right: 170px;
+    top: -70px;
+    font-size: 26px;
+}
+
+
+.setting-content p{
+    padding-right: 110px;
+    font-size: 18px;
+    position: relative;
+    top: -240px;
+}
+
+
+.setting-project {
+    text-align: center;
+    line-height: 120px;
+    color: #fff;
+    background: var(--2D2D2D, #2D2D2D);
+    transition: transform 0.5s ease-in;
+    transform: translateX(100%); 
+    position: absolute;
+    right: 0;
+    top: 0px;
+    bottom: 0;
+    height: auto;
+    width: 25%;
+    z-index: 2;
+    overflow: auto; 
+}
+
+.setting-project.hidden {
+    transform: translateX(100%); 
+}
+.setting-project.show {
+    transform: translateX(0); 
+}
+
+
+.close-Setting {
+    font-size: 18px; 
+    color: #fff;
+    position: relative;
+    left: 130px; 
+    bottom: 180px;
+}
+.close-Setting:hover {
+    border: 1px solid #4E4E4E;
+    background-color: #4E4E4E;
+    padding: 3px;
+    border-radius: 5px;
+    
+}
+
+.card-color_container {
+    display: grid;
+    grid-template-columns: repeat(3, 65px);
+    gap: 10px;
+    justify-items: center; 
+    position: relative;
+    top: -190px;
+    margin-left: 55px;
+}
+ 
+.card-color {
+    width: 100%; 
+    height: 63px;
+    border-radius: 10px;
+    background: var(--btnState_NotClike, #D9D9D9);
+}
+
+.card-color:hover {
+    cursor: pointer; 
+    border-color: rgb(245, 245, 248);
+}
+
+.line {
+    width: 150px;
+    height: 1px;
+    background: var(--2, #676F9D);
+    position: relative; 
+    top: -170px; 
+    margin-left: 90px;
+}
+
+.images-container {
+  display: grid;
+  grid-template-columns: repeat(2, 130px); 
+  gap: 15px; 
+  position: relative;
+  top: -150px;
+  margin-left: 25px;
+}
+
+.image-background {
+    width: 100%;
+    height: 100px;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+
+}
+
+.upload-background {
+    width: 130px;
+    height: 100px;
+    background: var(--5B5B5B, #5B5B5B);
+    font-size: 40px;
+    text-align: center;
+    justify-items: center; 
+    border: 1px solid transparent;
+    transition: border-color 0.3s ease;
+    border-radius: 5px;
+}
+
+.upload-background:hover {
+    border-color: #89a8bb;
+    color: #89a8bb;
+    cursor: pointer; 
+}
+
+.button-DeleteBackground {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    width: 100%;
+    height: 25px; 
+    background-color: #383838;
+    opacity: 0.7; 
+    transition: background-color 0.3s ease; 
+    color: #fff;
+}
+
+.button-DeleteBackground:hover {
+    background-color: #2D2D2D; 
+    cursor: pointer; 
+}
+
+
+.image-background:hover .button-DeleteBackground {
+    display: block; 
+}
+
+.font-container {
+    position: relative;
+    top: -170px;
+    padding-right: 220px;
+    font-size: 18px;
+}
+
+.setting-project-select {
+    position: relative;
+    width: 260px; 
+    height: 30px; 
+    border: 1px solid #ccc; 
+    border-radius: 5px; 
+    overflow: hidden;
+    margin-left: 30px;
+    top: -70px;
+    background-color: var(--5B5B5B, #d3cdcd);
+    color: #030303;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.setting-project-select option {
+    width: 100%;
+    background-color: var(--5B5B5B, #e4dddd);
+    color: #2D2D2D; 
+    font-size: 18px;
+}
+
+.button-save {
+    width: 10em;
+    position: relative;
+    height: 2.5em;
+    border: 3px ridge #7ba6e3;
+    outline: none;
+    background-color: transparent;
+    color: white;
+    transition: 1s;
+    border-radius: 0.3em;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    top: -150px;
+  }
+  
+  .button-save::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 3%;
+    width: 95%;
+    height: 40%;
+    background-color: var(--2D2D2D, #2D2D2D);
+    transition: 0.5s;
+    transform-origin: center;
+  }
+  
+  .button-save::before {
+    content: "";
+    transform-origin: center;
+    position: absolute;
+    top: 80%;
+    left: 3%;
+    width: 95%;
+    height: 40%;
+    background-color: var(--2D2D2D, #2D2D2D);
+    transition: 0.5s;
+  }
+  
+  .button-save:hover::before, .button-save:hover::after {
+    transform: scale(0)
+  }
+  
+  .button-save:hover {
+    box-shadow: inset 0px 0px 25px #7ba6e3;
+  }
+  
+.save-text {
+    position: relative;
+    top: -40px;
+}

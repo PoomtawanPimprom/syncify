@@ -1,0 +1,10 @@
+/* Add this to your styles */
+.sweet-alert-container {
+    z-index: 9999 !important;
+  }
+  
+  /* CreateList.css */
+.swal-container {
+    z-index: 10000 !important; /* Adjust the z-index value as needed */
+  }
+  

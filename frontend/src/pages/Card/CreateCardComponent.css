@@ -1,0 +1,4 @@
+.swal-container {
+    z-index: 9999 !important; /* Set a higher z-index value */
+  }
+  

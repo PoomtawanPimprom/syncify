@@ -1,0 +1,179 @@
+import React, { useState, useEffect } from "react";
+import { GetListByProjectId } from "../../services/http/list/list";
+import { ListInterface } from "../../interfaces/Ilist";
+import CreateList from "./CreateList";
+import CreateCardComponent from "../Card/CreateCardComponent";
+import "./List.css";
+import ListMenu from "./ListMenu/ListMenu";
+import CardMenu from "../Card/CardMenu/CardMenu";
+
+function List() {
+  const handleCreateListClick = () => {
+    console.log("Opening create list modal");
+    setShowCreateList(true);
+  };
+
+  const handleCreateListClose = () => {
+    setShowCreateList(false);
+  };
+
+  const handleCreateCardClick = (listID: number) => () => {
+    setShowCreateCard(true);
+    localStorage.setItem("listID", listID.toString());
+  };
+
+  const handleCreateCardClose = () => {
+    setShowCreateCard(false);
+  };
+  const [lists, setLists] = useState<ListInterface[]>([]);
+  const [showCreateList, setShowCreateList] = useState(false);
+  const [showCreateCard, setShowCreateCard] = useState(false);
+  const [showListMenu, setShowListMenu] = useState(false);
+  const [showCardMenu, setShowCardMenu] = useState(false);
+
+  useEffect(() => {
+    async function fetchListData() {
+      const projectId = Number(localStorage.getItem("projectId")); // Replace this with the project ID
+      const data = await GetListByProjectId(projectId);
+
+      if (data) {
+        setLists(data.lists || []);
+      }
+    }
+
+    fetchListData();
+  }, []);
+
+  const handleListMenuClick = (listID: number) => {
+    setShowListMenu(true);
+    console.log("ListIdForMenu");
+    console.log(listID);
+    localStorage.setItem("listIDForMenu", listID.toString());
+  };
+  const handleListMenuClose = () => {
+    setShowListMenu(false);
+  };
+  const handleCardMenuClick = (cardID: number) => {
+    setShowCardMenu(true);
+    console.log("ListIdForMenu");
+    console.log(cardID);
+    localStorage.setItem("cardIDForMenu", cardID.toString());
+  };
+  const handleCardMenuClose = () => {
+    setShowCardMenu(false);
+  };
+
+  return (
+    <div className="pt-5 pl-2 h-full">
+      <ul className="flex w-full ">
+        {lists.map((list, index) => (
+          <li
+            key={list.ID}
+            className="ListBox bg-slate-500 rounded-md mx-2 w-2/12 flex flex-col align-center hover:bg-gradient-to-r from-slate-900 to-teal-900 transition duration-300 ease-in-out"
+          >
+            <div className="w-full grid justify-items-end">
+              <button
+                className="mr-5"
+                onClick={() => handleListMenuClick(list.ID)}
+              >
+                ...
+              </button>
+            </div>
+
+            <h3 className="m-3 overflow-clip">{list.ListName}</h3>
+            <h4 className="mx-3 mb-3 text-xs text-gray-600 overflow-clip">{list.ListDescription}</h4>
+            <ul>
+              {list.Cards &&
+                list.Cards.map((card) => (
+                  <li
+                    key={card.ID}
+                    className="CardBox flex flex-col m-2 p-2 bg-slate-400 rounded-md relative"
+                  >
+                    <button
+                      onClick={() => handleCardMenuClick(card.ID || 0)}
+                      className="absolute top-0 right-0 mr-3 text-black"
+                    >
+                      +
+                    </button>
+                    <h4 className="overflow-clip">{card.CardName}</h4>
+                    <p className="text-xs text-stone-500 overflow-clip">
+                      {card.CardDescription}
+                    </p>
+                  </li>
+                ))}
+            </ul>
+            <button
+              className="bg-slate-700 w-11/12 flex my-3 mx-2 rounded-md mb-10 h-10  items-center "
+              onClick={handleCreateCardClick(list.ID)}
+            >
+              <div  className="ml-3">+ Add new card</div>
+            </button>
+          </li>
+        ))}
+        <button
+          className="w-10 h-10 bg-slate-400 rounded-md"
+          onClick={handleCreateListClick}
+        >
+          +
+        </button>
+      </ul>
+      {showListMenu && (
+        <div className="modal-tew">
+          <div className="modal-content-tew ">
+            <span
+              className="close"
+              onClick={handleListMenuClose}
+              style={{ position: "absolute", right: "10px" }}
+            >
+              &times;
+            </span>
+            <div className="mt-5">
+              <ListMenu />
+            </div>
+          </div>
+        </div>
+      )}
+      {showCardMenu && (
+        <div className="modal-tew">
+          <div className="modal-content-tew">
+            <span
+              className="close"
+              onClick={handleCardMenuClose}
+              style={{ position: "absolute", right: "10px" }}
+            >
+              &times;
+            </span>
+            <div className="mt-5">
+              <CardMenu />
+            </div>
+          </div>
+        </div>
+      )}
+      {showCreateList ? (
+        <div className="flex items-center justify-center h-screen w-screen absolute inset-0 bg-opacity-50 bg-black">
+          
+            <div className="modal-content-tew    p-4 rounded max-h-72">
+              <span className="close ml-10" onClick={handleCreateListClose}>
+                &times;
+              </span>
+              <CreateList />
+            </div>
+          
+        </div>
+      )  : null}
+
+      {showCreateCard && (
+        <div className="modal-tew">
+          <div className="modal-content-tew">
+            <span className="close ml-10" onClick={handleCreateCardClose}>
+              &times;
+            </span>
+            <CreateCardComponent />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default List;
