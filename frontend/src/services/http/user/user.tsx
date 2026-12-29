@@ -1,7 +1,6 @@
 import { UserInterface } from "../../../interfaces/Iuser";
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 
 async function GetUsers() {
@@ -12,7 +11,7 @@ async function GetUsers() {
     },
   };
 
-  let res = await fetch(`${apiUrl}/users`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -32,7 +31,7 @@ async function DeleteUserByID(id: Number | undefined) {
     method: "DELETE"
   };
 
-  let res = await fetch(`${apiUrl}/users/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -51,7 +50,7 @@ async function GetUserById(id: Number | undefined) {
     method: "GET"
   };
 
-  let res = await fetch(`${apiUrl}/user/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/user/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -70,7 +69,7 @@ async function GetUserByHash(hashed_password: string | undefined) {
     method: "GET"
   };
 
-  let res = await fetch(`${apiUrl}/user/hash/${hashed_password}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/user/hash/${hashed_password}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -90,7 +89,7 @@ async function CreateUser(data: UserInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/register`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/register`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.status === "ok")  {
@@ -112,7 +111,7 @@ async function UpdateUser(data: UserInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -134,7 +133,7 @@ async function UpdateProfile(data: UserInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/user`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/user`, requestOptions)
     .then((response) => response.json())
 
     .then((res) => {

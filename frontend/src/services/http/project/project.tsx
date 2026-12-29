@@ -1,19 +1,16 @@
 import { ProjectInterface } from "../../../interfaces/IProject";
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
-const userToken = localStorage.getItem("token");
+import { apiFetch, apiUrl } from "../client";
 
 async function CreateProject(data: ProjectInterface) {
   const requestOptions = {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users/createProjects`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/createProjects`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -29,12 +26,9 @@ async function CreateProject(data: ProjectInterface) {
 async function GetProjectById(id: Number | undefined) {
   const requestOptions = {
     method: "GET",
-    headers: {
-      Authorization: `Bearer ${userToken}`,
-    },
   };
 
-  let res = await fetch(`${apiUrl}/users/getProject/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/getProject/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -52,11 +46,10 @@ async function ListProjectByWorkspaceID(id: number) {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/listProjects/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/listProjects/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -74,11 +67,10 @@ async function ListArchivedProject(userId: number) {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
   };
 
-  let res = await fetch(
+  let res = await apiFetch(
     `${apiUrl}/users/archivedProjects/${userId}`,
     requestOptions
   )
@@ -99,12 +91,11 @@ async function UpdateProject(data: ProjectInterface) {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${userToken}`,
     },
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users/updateProject`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/updateProject`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {

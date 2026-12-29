@@ -1,6 +1,5 @@
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 async function GetBank() {
   const requestOptions = {
@@ -10,7 +9,7 @@ async function GetBank() {
     },
   };
 
-  let res = await fetch(`${apiUrl}/bank`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/bank`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
