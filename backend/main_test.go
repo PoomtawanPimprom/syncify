@@ -458,6 +458,38 @@ func TestSettingsStayInTheirProject(t *testing.T) {
 	g.Expect(ownerFont).To(Equal(uint(2)))
 }
 
+func TestSettingsAreReadByTheirTeam(t *testing.T) {
+	g := NewWithT(t)
+	w := newWorld(t)
+	read := func(p person, settingID interface{}) []int {
+		codes := []int{}
+		for _, kind := range []string{"background", "font"} {
+			res := w.call("GET", fmt.Sprintf("/%s/bySettingID/%v", kind, settingID), p.token, nil)
+			codes = append(codes, res.Code)
+		}
+		return codes
+	}
+	allowed := []int{http.StatusOK, http.StatusOK}
+	denied := []int{http.StatusForbidden, http.StatusForbidden}
+
+	// Every new project uses the shared default
+	g.Expect(read(w.owner, 1)).To(Equal(allowed))
+	g.Expect(read(w.outsider, 1)).To(Equal(allowed))
+
+	res := w.call("PATCH", fmt.Sprintf("/updateSetting?projectId=%d", w.projectID), w.owner.token, gin.H{"FontID": 2})
+	g.Expect(res.Code).To(Equal(http.StatusOK), res.Body.String())
+	own := *w.project().ProjectSettingID
+	g.Expect(own).NotTo(Equal(uint(1)))
+
+	g.Expect(read(w.owner, own)).To(Equal(allowed))
+	g.Expect(read(w.outsider, own)).To(Equal(denied))
+	g.Expect(read(w.outsider, "1=1")).To(Equal(denied))
+	g.Expect(read(w.owner, 9999)).To(Equal(denied))
+
+	entity.DB().Where("user_id = ?", w.owner.id).Delete(&entity.Teammate{})
+	g.Expect(read(w.owner, own)).To(Equal(denied))
+}
+
 func (w *world) project() entity.Project {
 	var project entity.Project
 	entity.DB().Unscoped().First(&project, w.projectID)

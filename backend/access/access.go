@@ -159,6 +159,24 @@ func CommentAuthor(param string) gin.HandlerFunc {
 	})
 }
 
+// ReadSetting requires the caller to be in a team with a project that uses the
+// setting. Many projects share the default setting, so it has no single owner.
+func ReadSetting(param string) gin.HandlerFunc {
+	return allowIf(func(c *gin.Context) bool {
+		id, ok := paramID(c, param)
+		if !ok {
+			return false
+		}
+		var projects int64
+		err := entity.DB().Raw(`SELECT COUNT(*) FROM projects p
+			JOIN workspaces w ON w.id = p.workspace_id
+			JOIN teammates t ON t.team_id = w.team_id
+			WHERE p.project_setting_id = ? AND t.user_id = ? AND t.deleted_at IS NULL`,
+			id, UserID(c)).Scan(&projects).Error
+		return err == nil && projects > 0
+	})
+}
+
 // DeleteBackground protects the built-in palettes and images that a project of
 // another team is using. Uploads do not record an owner.
 func DeleteBackground(param string) gin.HandlerFunc {

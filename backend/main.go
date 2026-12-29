@@ -101,8 +101,8 @@ func setupRouter() *gin.Engine {
 	api.GET("/backgrounds", controller.ListBackground)
 	api.POST("/backgrounds", controller.UploadBackground)
 	api.DELETE("/backgrounds/:id", access.DeleteBackground("id"), controller.DeleteBackgroundUpload)
-	api.GET("/background/bySettingID/:id", controller.GetBackgroundBySettingID)
-	api.GET("/font/bySettingID/:id", controller.GetFontBySettingID)
+	api.GET("/background/bySettingID/:id", access.ReadSetting("id"), controller.GetBackgroundBySettingID)
+	api.GET("/font/bySettingID/:id", access.ReadSetting("id"), controller.GetFontBySettingID)
 	api.POST("/createSettings", access.MemberByQuery(access.Project, "projectId"), controller.CreateSetting)
 	api.PATCH("/updateSetting", access.MemberByQuery(access.Project, "projectId"), controller.UpdateSetting)
 
