@@ -1,7 +1,6 @@
 import { CommentInterface } from "../../../interfaces/Icomment";
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 // GET /comment/:cardID
 async function GetCommentByCardID(cardID: number) {
   const requestOptions = {
@@ -11,7 +10,7 @@ async function GetCommentByCardID(cardID: number) {
     },
   };
 
-  let res = await fetch(`${apiUrl}/comment/${cardID}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/comment/${cardID}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -31,7 +30,7 @@ async function GetCommentByCommentID(commentID: number) {
       "Content-Type": "application/json",
     },
   };
-  let res = await fetch(`${apiUrl}/comment/edit/${commentID}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/comment/edit/${commentID}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -50,7 +49,7 @@ async function CreateComment(data: CommentInterface) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   };
-  let res = await fetch(`${apiUrl}/comment`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/comment`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -69,13 +68,13 @@ async function DeleteCommentByCommentID(id: Number | undefined) {
     method: "DELETE",
   };
 
-  let res = await fetch(`${apiUrl}/comment/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/comment/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
-      if (res.message) {
-        return res.message;
+      if (res.data) {
+        return { status: true, message: res.data };
       } else {
-        return false;
+        return { status: false, message: res.error };
       }
     });
 
@@ -89,7 +88,7 @@ async function UpdateComment(data: CommentInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/comment`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/comment`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {

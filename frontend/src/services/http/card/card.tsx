@@ -1,21 +1,18 @@
  // Adjust the import based on your actual interface
  import { CardInterface } from "../../../interfaces/Icard";
 
- const apiUrl = "https://api.syncify.life"
- //const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 async function GetCardsFromListID(listID: number) {
-  const userToken = localStorage.getItem('token');
   const requestOptions = {
     method: "GET",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
 
   try {
-    const response = await fetch(`${apiUrl}/users/projectGetCardsFromListID/${listID}`, requestOptions);
+    const response = await apiFetch(`${apiUrl}/users/projectGetCardsFromListID/${listID}`, requestOptions);
     const data = await response.json();
 
     if (data.cards) {
@@ -30,11 +27,9 @@ async function GetCardsFromListID(listID: number) {
 }
 
 async function CreateCard(listID: number, cardData: CardInterface) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -44,7 +39,7 @@ async function CreateCard(listID: number, cardData: CardInterface) {
   };
 
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `${apiUrl}/users/projectCreateCardFromListID/${listID}`,
       requestOptions
     );
@@ -76,19 +71,17 @@ async function CreateCard(listID: number, cardData: CardInterface) {
 }
 
 async function UpdateCard(data: CardInterface) {
-  const userToken = localStorage.getItem('token');
   const requestOptions = {
     
     method: "PATCH", 
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(data),
   };
 
   try {
-    const response = await fetch(`${apiUrl}/users/updateCard`, requestOptions);
+    const response = await apiFetch(`${apiUrl}/users/updateCard`, requestOptions);
 
     if (!response.ok) {
       // Handle HTTP error responses
@@ -118,16 +111,12 @@ async function UpdateCard(data: CardInterface) {
 }
 
 async function DeleteCard(cardID: number) {
-  const userToken = localStorage.getItem('token');
   const requestOptions = {
     method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${userToken}`,
-    },
   };
 
   try {
-    const response = await fetch(`${apiUrl}/users/cards/${cardID}`, requestOptions);
+    const response = await apiFetch(`${apiUrl}/users/cards/${cardID}`, requestOptions);
     const data = await response.json();
 
     if (data.status === "ok") {
@@ -149,7 +138,7 @@ async function GetNOfDoneAndAllCards(projectID : number) {
     },
   };
 
-  let res = await fetch(`${apiUrl}/doneCards/${projectID}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/doneCards/${projectID}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -163,16 +152,14 @@ async function GetNOfDoneAndAllCards(projectID : number) {
 }
 
 async function DeleteCardByID(CardId: Number | undefined) {
-  const userToken = localStorage.getItem("token");
   const requestOptions = {
     method: "DELETE",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
 
-  let res = await fetch(
+  let res = await apiFetch(
     `${apiUrl}/users/deleteCardFromID/${CardId}`,
     requestOptions
   )
@@ -188,17 +175,15 @@ async function DeleteCardByID(CardId: Number | undefined) {
   return res;
 }
 async function GetCardById(cardIDForMenu:number) {
-  const userToken = localStorage.getItem('token');
   const requestOptions = {
     
     method: "GET",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/getCardFromID/${cardIDForMenu}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/getCardFromID/${cardIDForMenu}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.card) {

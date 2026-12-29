@@ -1,22 +1,19 @@
 import { UserInterface } from "../../../interfaces/Iuser";
 import { ListInterface } from "../../../interfaces/Ilist";
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 //start
 async function GetListByProjectId(projectId :number) {
-  const userToken = localStorage.getItem('token');
   const requestOptions = {
     
     method: "GET",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/projectGetListsFromID/${projectId}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/projectGetListsFromID/${projectId}`, requestOptions)
   .then((response) => response.json())
   .then((res) => {
     if (res.lists) {
@@ -36,7 +33,7 @@ async function DeleteUserByID(id: Number | undefined) {
     method: "DELETE"
   };
 
-  let res = await fetch(`${apiUrl}/users/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -55,7 +52,7 @@ async function GetUserById(id: Number | undefined) {
     method: "GET"
   };
 
-  let res = await fetch(`${apiUrl}/user/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/user/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -74,7 +71,7 @@ async function GetUserByHash(hashed_password: string | undefined) {
     method: "GET"
   };
 
-  let res = await fetch(`${apiUrl}/user/hash/${hashed_password}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/user/hash/${hashed_password}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -94,7 +91,7 @@ async function CreateUser(data: UserInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/register`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/register`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.status === "ok")  {
@@ -114,7 +111,7 @@ async function UpdateUser(data: UserInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/users`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -127,16 +124,14 @@ async function UpdateUser(data: UserInterface) {
   return res;
 }
 async function DeleteListByID(ListId: Number | undefined) {
-  const userToken = localStorage.getItem('token');
   const requestOptions = {
     method: "DELETE",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/deleteListFromID/${ListId}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/deleteListFromID/${ListId}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -150,19 +145,17 @@ async function DeleteListByID(ListId: Number | undefined) {
 }
 
 async function UpdateList(data: ListInterface) {
-  const userToken = localStorage.getItem('token');
   const requestOptions = {
     
     method: "PATCH", 
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(data),
   };
 
   try {
-    const response = await fetch(`${apiUrl}/users/updateList`, requestOptions);
+    const response = await apiFetch(`${apiUrl}/users/updateList`, requestOptions);
 
     if (!response.ok) {
       // Handle HTTP error responses
@@ -192,17 +185,15 @@ async function UpdateList(data: ListInterface) {
 }
 
 async function GetListById(listIDForMenu:number) {
-  const userToken = localStorage.getItem('token');
   const requestOptions = {
     
     method: "GET",
     headers: {
-      Authorization: `Bearer ${userToken}`,
       "Content-Type": "application/json",
     },
   };
 
-  let res = await fetch(`${apiUrl}/users/getListsFromID/${listIDForMenu}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/users/getListsFromID/${listIDForMenu}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.list) {

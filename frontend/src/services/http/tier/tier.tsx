@@ -1,5 +1,4 @@
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 async function GetTier() {
   const requestOptions = {
@@ -9,7 +8,7 @@ async function GetTier() {
     },
   };
 
-  let res = await fetch(`${apiUrl}/tier`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/tier`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {

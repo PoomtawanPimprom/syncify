@@ -1,7 +1,6 @@
 import { RoleInterface } from "../../../interfaces/Irole";
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 
 async function GetRoles() {
@@ -12,7 +11,7 @@ async function GetRoles() {
     },
   };
 
-  let res = await fetch(`${apiUrl}/roles`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/roles`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -30,7 +29,7 @@ async function GetRoleById(id: Number | undefined) {
     method: "GET"
   };
 
-  let res = await fetch(`${apiUrl}/role/${id}`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/role/${id}`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {
@@ -50,7 +49,7 @@ async function UpdateRole(data: RoleInterface) {
     body: JSON.stringify(data),
   };
 
-  let res = await fetch(`${apiUrl}/roles`, requestOptions)
+  let res = await apiFetch(`${apiUrl}/roles`, requestOptions)
     .then((response) => response.json())
     .then((res) => {
       if (res.data) {

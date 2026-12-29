@@ -1,7 +1,6 @@
 import { ProjectHistoryInterface } from "../../../interfaces/IProjectHistory";
 
-const apiUrl = "https://api.syncify.life"
-//const apiUrl = "https://api.syncify.life";
+import { apiFetch, apiUrl } from "../client";
 
 
 async function CreateProjectHistory(data: ProjectHistoryInterface) {
@@ -11,7 +10,7 @@ async function CreateProjectHistory(data: ProjectHistoryInterface) {
       body: JSON.stringify(data),
     };
   
-    let res = await fetch(`${apiUrl}/createProjectHistory`, requestOptions)
+    let res = await apiFetch(`${apiUrl}/createProjectHistory`, requestOptions)
       .then((response) => response.json())
       .then((res) => {
         if (res.data) {
@@ -31,7 +30,7 @@ async function CreateProjectHistory(data: ProjectHistoryInterface) {
       body: JSON.stringify(data),
     };
   
-    let res = await fetch(`${apiUrl}/updateProjectHistory`, requestOptions)
+    let res = await apiFetch(`${apiUrl}/updateProjectHistory`, requestOptions)
       .then((response) => response.json())
       .then((res) => {
         if (res.data) {
@@ -50,7 +49,7 @@ async function CreateProjectHistory(data: ProjectHistoryInterface) {
       method: "GET"
     };
   
-    let res = await fetch(`${apiUrl}/getRecentProjectUserID/${id}`, requestOptions)
+    let res = await apiFetch(`${apiUrl}/getRecentProjectUserID/${id}`, requestOptions)
       .then((response) => response.json())
       .then((res) => {
         if (res.data) {
