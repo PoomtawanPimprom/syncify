@@ -1,0 +1,11 @@
+# Both images are built with the repository root as context
+.git
+.claude
+UAT
+**/node_modules
+**/build
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+**/*.db-*
