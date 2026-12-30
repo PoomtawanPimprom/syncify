@@ -5,6 +5,7 @@ export interface DeadlineInterface {
     EndDate?: string
     DeadlineName?: string | Date;
     Description?: number;
+    DeliveredAt?: string | null;
 
 
 }
