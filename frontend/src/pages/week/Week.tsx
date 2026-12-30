@@ -142,19 +142,14 @@ function DayList({ cards, days, today }: { cards: ScheduledCard[]; days: Dayjs[]
 
 // Gives a card a due day without leaving the page. The day ends at 23:59.
 function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs; onSaved: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // null until the form has been opened once
+  const [open, setOpen] = useState<boolean | null>(null);
+  const [state, setState] = useState<"" | "saving" | "saved" | "failed">("");
   const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (open) input.current?.focus();
-  }, [open]);
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
-    setSaving(true);
-    setFailed(false);
+    setState("saving");
     const created = await CreateDeadline({
       cardID: card.CardID,
       deadlineName: card.CardName,
@@ -162,14 +157,22 @@ function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs
       startDate: new Date().toISOString(),
       endDate: dayjs(input.current!.value).hour(23).minute(59).toISOString(),
     });
-    setSaving(false);
+    setState(created ? "saved" : "failed");
     if (created) onSaved();
-    else setFailed(true);
   };
 
+  // The form must not come back while the list reloads, or if that fails:
+  // saving again would add a second deadline
+  if (state === "saved") return <span role="status" className="week-muted">บันทึกแล้ว</span>;
   if (!open) {
     return (
-      <button type="button" className="week-button is-soft" aria-label={`ใส่วันส่งให้ ${card.CardName}`} onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="week-button is-soft"
+        aria-label={`ใส่วันส่งให้ ${card.CardName}`}
+        autoFocus={open === false}
+        onClick={() => setOpen(true)}
+      >
         ใส่วันส่ง
       </button>
     );
@@ -180,15 +183,16 @@ function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs
         ref={input}
         type="date"
         required
+        autoFocus
         min={today.format("YYYY-MM-DD")}
         defaultValue={today.format("YYYY-MM-DD")}
         aria-label={`วันส่งของ ${card.CardName}`}
       />
-      <button type="submit" className="week-button is-dark" disabled={saving}>
-        {saving ? "กำลังบันทึก" : "บันทึกวันส่ง"}
+      <button type="submit" className="week-button is-dark" disabled={state === "saving"}>
+        {state === "saving" ? "กำลังบันทึก" : "บันทึกวันส่ง"}
       </button>
-      <button type="button" className="week-button" onClick={() => setOpen(false)}>ยกเลิก</button>
-      {failed && <p role="alert" className="week-error">บันทึกไม่สำเร็จ ลองอีกครั้ง</p>}
+      <button type="button" className="week-button" disabled={state === "saving"} onClick={() => setOpen(false)}>ยกเลิก</button>
+      {state === "failed" && <p role="alert" className="week-error">บันทึกไม่สำเร็จ ลองอีกครั้ง</p>}
     </form>
   );
 }
@@ -225,6 +229,8 @@ export default function Week() {
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const keepFocus = useRef(false);
 
   const today = dayjs();
   const weekKey = weekFromParam(params.get("week"), today).format("YYYY-MM-DD");
@@ -236,8 +242,7 @@ export default function Week() {
     const from = dayjs(weekKey);
     setFailed(false);
     try {
-      // The following week is included for the list of what comes next
-      const result = await GetSchedule(from.toDate(), from.add(14, "day").toDate());
+      const result = await GetSchedule(from.toDate(), from.add(7, "day").toDate());
       if (id === request.current) setSchedule(result);
     } catch {
       if (id === request.current) setFailed(true);
@@ -247,10 +252,19 @@ export default function Week() {
   useEffect(() => {
     setSchedule(null);
     load();
-    return () => {
-      request.current++;
-    };
   }, [load]);
+
+  // Reloading removes the button that was used, which would send keyboard
+  // users back to the top of the document
+  const reload = () => {
+    keepFocus.current = true;
+    load();
+  };
+  useEffect(() => {
+    if (!keepFocus.current || document.activeElement !== document.body) return;
+    keepFocus.current = false;
+    heading.current?.focus();
+  }, [schedule, failed]);
 
   const goTo = (day: Dayjs) =>
     setParams(day.isSame(mondayOf(today), "day") ? {} : { week: day.format("YYYY-MM-DD") });
@@ -258,10 +272,10 @@ export default function Week() {
   const days = Array.from({ length: 7 }, (_, index) => monday.add(index, "day"));
   const endOfWeek = monday.add(7, "day");
   const period = `${dayAndMonth(days[0])} ถึง ${dayAndMonth(days[6])}`;
-  const cards = (schedule?.Deadlines ?? []).filter((card) => dayjs(card.StartDate).isBefore(endOfWeek) || dayjs(card.EndDate).isBefore(endOfWeek));
-  const later = (schedule?.Deadlines ?? []).filter((card) => !card.Done && !dayjs(card.EndDate).isBefore(endOfWeek));
+  const cards = schedule?.Deadlines ?? [];
   const nothingAtAll =
-    schedule !== null && schedule.Deadlines.length + schedule.OverdueTotal + schedule.UndatedTotal === 0;
+    schedule !== null &&
+    schedule.Deadlines.length + schedule.LaterTotal + schedule.OverdueTotal + schedule.UndatedTotal === 0;
 
   let title = period;
   if (isCurrent && schedule) title = headline(cards, monday, today);
@@ -272,7 +286,7 @@ export default function Week() {
       <MainNav />
       <main>
         <header className="week-header">
-          <h1 aria-live="polite">{title}</h1>
+          <h1 ref={heading} tabIndex={-1} aria-live="polite">{title}</h1>
           <div className="week-actions">
             <button type="button" className="week-button" onClick={() => goTo(monday.subtract(7, "day"))}>สัปดาห์ก่อน</button>
             {!isCurrent && (
@@ -285,7 +299,7 @@ export default function Week() {
         {failed && (
           <div role="alert" className="week-failed">
             <p>โหลดกำหนดส่งไม่สำเร็จ</p>
-            <button type="button" className="week-button is-dark" onClick={load}>โหลดอีกครั้ง</button>
+            <button type="button" className="week-button is-dark" onClick={reload}>โหลดอีกครั้ง</button>
           </div>
         )}
 
@@ -308,12 +322,12 @@ export default function Week() {
                 {(card) => <span className="week-late-date">{fullDay(dayjs(card.EndDate))}</span>}
               </SideList>
             )}
-            <SideList title="ส่งหลังจากนี้" cards={later} total={later.length}>
+            <SideList title="ส่งหลังจากนี้" cards={schedule.Later} total={schedule.LaterTotal}>
               {(card) => <span className="week-side-date">{fullDay(dayjs(card.EndDate))}</span>}
             </SideList>
             {isCurrent && (
               <SideList title="ยังไม่มีกำหนดส่ง" cards={schedule.Undated} total={schedule.UndatedTotal}>
-                {(card) => <SetDueDay card={card} today={today} onSaved={load} />}
+                {(card) => <SetDueDay card={card} today={today} onSaved={reload} />}
               </SideList>
             )}
           </div>

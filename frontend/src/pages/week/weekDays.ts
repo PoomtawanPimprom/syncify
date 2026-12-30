@@ -17,8 +17,10 @@ export function mondayOf(day: Dayjs): Dayjs {
 
 // The week in the address bar, or the current one when it is missing or wrong.
 export function weekFromParam(param: string | null, today: Dayjs): Dayjs {
-  const day = param && /^\d{4}-\d{2}-\d{2}$/.test(param) ? dayjs(param) : today;
-  return mondayOf(day.isValid() ? day : today);
+  const day = dayjs(param || "");
+  // Impossible days such as February 31 turn into another day
+  const exists = param?.startsWith("2") && day.format("YYYY-MM-DD") === param;
+  return mondayOf(exists ? day : today);
 }
 
 // The columns a deadline covers in a week, 0 for Monday to 6 for Sunday. One

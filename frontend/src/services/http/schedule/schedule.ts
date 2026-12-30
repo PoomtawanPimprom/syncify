@@ -16,6 +16,9 @@ export interface ScheduledCard {
 
 export interface Schedule {
   Deadlines: ScheduledCard[];
+  // Due after the period; may also be in Deadlines when it started before
+  Later: ScheduledCard[];
+  LaterTotal: number;
   Overdue: ScheduledCard[];
   OverdueTotal: number;
   Undated: ScheduledCard[];

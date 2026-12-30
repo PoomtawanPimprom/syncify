@@ -44,6 +44,7 @@ const visibleCards = ` FROM cards c
 //
 // GET /users/schedule?from=&to= (RFC 3339, "to" not included)
 //   - deadlines: every deadline that touches the period
+//   - later:     unfinished work that is due after it, soonest first
 //   - overdue:   unfinished work that was due before it, latest first
 //   - undated:   unfinished cards without a deadline, newest first
 //
@@ -62,18 +63,21 @@ func GetSchedule(c *gin.Context) {
 	start, end := from.UTC().Format(layout), to.UTC().Format(layout)
 
 	const withDeadline = "SELECT d.id AS deadline_id, d.deadline_name, d.start_date, d.end_date, " + scheduledColumns + visibleCards
+	const isLater = " AND datetime(d.end_date) >= ? AND l.list_name <> 'Done'"
 	const isOverdue = " AND datetime(d.end_date) < ? AND l.list_name <> 'Done'"
 	const isUndated = " AND d.id IS NULL AND l.list_name <> 'Done'"
 
-	deadlines, overdue, undated := []scheduledCard{}, []scheduledCard{}, []scheduledCard{}
-	var overdueTotal, undatedTotal int64
+	deadlines, later, overdue, undated := []scheduledCard{}, []scheduledCard{}, []scheduledCard{}, []scheduledCard{}
+	var laterTotal, overdueTotal, undatedTotal int64
 
 	for _, query := range []struct {
 		into interface{}
 		sql  string
 		args []interface{}
 	}{
-		{&deadlines, withDeadline + " AND datetime(d.end_date) >= ? AND datetime(d.start_date) < ? ORDER BY datetime(d.end_date), d.id", []interface{}{userID, start, end}},
+		{&deadlines, withDeadline + " AND datetime(d.end_date) >= ? AND MIN(datetime(d.start_date), datetime(d.end_date)) < ? ORDER BY datetime(d.end_date), d.id", []interface{}{userID, start, end}},
+		{&later, withDeadline + isLater + " ORDER BY datetime(d.end_date), d.id LIMIT ?", []interface{}{userID, end, sideListLimit}},
+		{&laterTotal, "SELECT COUNT(*)" + visibleCards + isLater, []interface{}{userID, end}},
 		{&overdue, withDeadline + isOverdue + " ORDER BY datetime(d.end_date) DESC, d.id LIMIT ?", []interface{}{userID, start, sideListLimit}},
 		{&overdueTotal, "SELECT COUNT(*)" + visibleCards + isOverdue, []interface{}{userID, start}},
 		{&undated, "SELECT " + scheduledColumns + visibleCards + isUndated + " ORDER BY c.id DESC LIMIT ?", []interface{}{userID, sideListLimit}},
@@ -87,6 +91,8 @@ func GetSchedule(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{
 		"Deadlines":    deadlines,
+		"Later":        later,
+		"LaterTotal":   laterTotal,
 		"Overdue":      overdue,
 		"OverdueTotal": overdueTotal,
 		"Undated":      undated,

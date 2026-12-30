@@ -20,7 +20,7 @@ test("weeks run from Monday to Sunday, also over New Year", () => {
 
 test("the week comes from the address, or is the current one", () => {
   expect(weekFromParam("2027-01-06", today).format("YYYY-MM-DD")).toBe("2027-01-04");
-  for (const param of [null, "", "soon", "2026-99-99x"]) {
+  for (const param of [null, "", "soon", "2026-99-99x", "2026-02-31", "2026-13-45", "0000-00-00", "9999-12-31"]) {
     expect(weekFromParam(param, today).format("YYYY-MM-DD")).toBe("2026-12-28");
   }
 });
