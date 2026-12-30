@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 // import DatePicker from "react-datepicker";
 import { CreateDeadline } from "../../../services/http/deadline/deadline";
+import { toInputValue } from "../../Calendar/days";
 import Swal from "sweetalert2";
 
 function CreateDeadlineForm() {
@@ -10,8 +11,9 @@ function CreateDeadlineForm() {
     deadlineName: "",
     description: "",
     cardID: cardID,
-    startDate: new Date(),
-    endDate: new Date(),
+    // Kept as the inputs' own local text, so a cleared or half-typed date is fine
+    startDate: toInputValue(new Date()),
+    endDate: toInputValue(new Date()),
   };
 
   const [formData, setFormData] = useState(initialFormData);
@@ -20,7 +22,7 @@ function CreateDeadlineForm() {
     const { name, value } = e.target;
     setFormData((prevData) => ({
       ...prevData,
-      [name]: name === "startDate" || name === "endDate" ? new Date(value) : value,
+      [name]: value,
     }));
   };
 
@@ -30,6 +32,8 @@ function CreateDeadlineForm() {
 
     const formattedFormData = {
       ...formData,
+      startDate: new Date(formData.startDate).toISOString(),
+      endDate: new Date(formData.endDate).toISOString(),
     };
 
     const created = await CreateDeadline(formattedFormData);
@@ -82,7 +86,8 @@ function CreateDeadlineForm() {
         <input
           type="datetime-local"
           name="startDate"
-          value={formData.startDate.toISOString().slice(0, -8)}
+          required
+          value={formData.startDate}
           onChange={handleChange}
           className="text-black mx-2 rounded-md my-2"
         />
@@ -93,7 +98,9 @@ function CreateDeadlineForm() {
         <input
           type="datetime-local"
           name="endDate"
-          value={formData.endDate.toISOString().slice(0, -8)}
+          required
+          min={formData.startDate}
+          value={formData.endDate}
           onChange={handleChange}
           className="text-black mx-2 rounded-md my-2"
         />
