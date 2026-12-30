@@ -1,0 +1,41 @@
+.main-nav {
+  flex-direction: row; /* older menus stack every <nav> on small screens */
+  display: flex;
+  align-items: center;
+  gap: 6px 26px;
+  padding: 14px 40px;
+}
+.main-nav a {
+  padding: 10px 0;
+  color: #111318;
+}
+.main-nav a:hover { color: #1546c0; }
+.main-nav a.active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.main-nav .main-nav-brand {
+  margin-right: 14px;
+  font-size: 21px;
+  font-weight: 800;
+}
+.main-nav .main-nav-profile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 50%;
+  background: #111318;
+  color: #ffffff;
+  font-weight: 700;
+}
+.main-nav .main-nav-profile:hover { color: #ffffff; background: #1546c0; }
+
+@media (max-width: 719px) {
+  .main-nav { gap: 6px 18px; padding: 10px 20px; }
+  .main-nav .main-nav-brand { margin-right: 0; }
+}

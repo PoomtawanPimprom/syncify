@@ -51,7 +51,7 @@ function Login(): JSX.Element {
             icon: "success",
           }).then((value) => {
             // navigate("/profile");
-            navigate("/dashboard");
+            navigate("/week");
           });
         } else {
           MySwal.fire({

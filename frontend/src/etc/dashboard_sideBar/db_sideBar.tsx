@@ -51,6 +51,9 @@ export default function Db_sideBar() {
       <div className="listteam-container">
         <CreateTeamPage open={popupTeam} onClose={handleClosepop} />
         <div className="sidebar-button">
+          <button lang="th" onClick={() => navigate("/week")}>
+            สัปดาห์นี้
+          </button>
           <button
             onClick={() => {
               navigate(`/dashboard`);

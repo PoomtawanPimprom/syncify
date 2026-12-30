@@ -128,6 +128,7 @@ func setupRouter() *gin.Engine {
 	api.DELETE("/comment/:commentID", access.CommentAuthor("commentID"), controller.DeleteCommentByCommentID)
 
 	// Deadline
+	api.GET("/users/schedule", controller.GetSchedule)
 	api.GET("/users/projectGetDeadlineFromID/:projectId", access.Member(access.Project, "projectId"), controller.GetdeadlineFromProjectID)
 	api.POST("/users/createDeadlineFromCalendarID", access.CreateDeadline, controller.CreateDeadline)
 	api.DELETE("/users/deleteDeadlineFromID/:DeadlineId", access.Member(access.Deadline, "DeadlineId"), controller.DeleteDeadline)

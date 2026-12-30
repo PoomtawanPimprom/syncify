@@ -25,6 +25,8 @@ import MyProject from "./pages/project/myProject/myProject";
 
 import Workspace from "./pages/workspace/Workspace";
 
+import Week from "./pages/week/Week";
+
 
 // Pages for signed-in users. The server checks every request; this only avoids
 // showing a page that cannot load anything.
@@ -57,6 +59,8 @@ function App() {
           <Route path="/" element={<Home />} />
 
           <Route element={<RequireLogin />}>
+
+          <Route path="/week" element={<Week />} />
 
           {/* Team */}
           <Route path="/createteam" element={<CreateButtonPage />} />

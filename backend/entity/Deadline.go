@@ -17,7 +17,7 @@ type Deadline struct {
 	CalendarID	*uint
 	Calendar	Calendar 	`gorm:"foreignKey:CalendarID" valid:"-"`
 	
-	CardID		*uint 
+	CardID		*uint 		`gorm:"index"`
 	Card 		Card 		`gorm:"foreignKey:CardID" valid:"-"`
 
 	
