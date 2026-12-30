@@ -267,15 +267,15 @@ const twoCards = {
 const dueDay = () => screen.getByLabelText("กำหนดส่ง") as HTMLInputElement;
 const typeDay = (value: string) => fireEvent.change(dueDay(), { target: { value } });
 
-// Holds back updates until the returned function lets them go on.
+// Holds back updates until the returned function lets them all go on.
 const slowUpdates = () => {
-  let finish = () => {};
+  const waiting: (() => void)[] = [];
   const respond = global.fetch;
   global.fetch = jest.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
-    if (init?.method === "PATCH") await new Promise<void>((resolve) => { finish = resolve; });
+    if (init?.method === "PATCH") await new Promise<void>((resolve) => { waiting.push(resolve); });
     return respond(url, init);
   });
-  return () => act(async () => { finish(); });
+  return () => act(async () => { waiting.forEach((resolve) => resolve()); });
 };
 
 test("only a full click on the backdrop closes the panel", async () => {
@@ -304,7 +304,7 @@ test("the panel is gone after Escape and after changing the week", async () => {
   await click(/^Alpha/);
   // What the browser does on Escape
   act(() => { (screen.getByRole("dialog") as HTMLDialogElement).close(); });
-  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("dialog", { hidden: true })).toBeNull();
   await click(/^Alpha/);
   await click("สัปดาห์หน้า");
   expect(screen.queryByRole("dialog")).toBeNull();
@@ -350,11 +350,58 @@ test("taking back can fail and be repeated", async () => {
   await click("ส่งแล้ว");
   updatesWork = false;
   await click("เลิกทำ");
-  expect(screen.getByText("เลิกทำไม่สำเร็จ ลองอีกครั้ง")).toBeInTheDocument();
+  expect(screen.getByText("เลิกทำไม่สำเร็จ")).toBeInTheDocument();
   updatesWork = true;
   await click("เลิกทำ");
   expect(updates().map(([, body]) => body.delivered)).toEqual([true, false, false]);
   expect(screen.queryByText(/เลิกทำไม่สำเร็จ/)).toBeNull();
+});
+
+test("a failed undo leaves the way back of a newer change", async () => {
+  schedule = twoCards;
+  await open();
+  await click(/^Alpha/);
+  await click("ส่งแล้ว");
+  const finishUndo = slowUpdates();
+  await click("เลิกทำ");
+  // Beta is saved while the undo of Alpha is still on its way
+  const slow = global.fetch;
+  global.fetch = jest.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    requests.push({ url: String(url), init });
+    return { status: 200, ok: true, json: async () => ({ data: twoCards }) } as Response;
+  });
+  await click(/^Beta/);
+  await click("ส่งแล้ว");
+  global.fetch = slow;
+  updatesWork = false;
+  await finishUndo();
+  expect(screen.getByText("เลิกทำไม่สำเร็จ (ส่งแล้ว: Beta)")).toBeInTheDocument();
+  await click("เลิกทำ");
+  updatesWork = true;
+  await finishUndo();
+  expect(updates().pop()).toEqual(["2", { delivered: false }]);
+});
+
+test("a card that drops out of the short lists keeps its panel and typed date", async () => {
+  schedule = { ...empty, Overdue: [card({ DeadlineID: 8, CardName: "First" }), card({ DeadlineID: 9, CardName: "Last" })], OverdueTotal: 2 };
+  await open();
+  const finish = slowUpdates();
+  await click("ส่งแล้ว First");
+  await click("Last");
+  typeDay("2027-05-06");
+  schedule = empty;
+  await finish();
+  expect(screen.getByRole("dialog", { name: "Last" })).toBeInTheDocument();
+  expect(dueDay()).toHaveValue("2027-05-06");
+});
+
+test("moving the focus to the heading does not scroll the page", async () => {
+  schedule = { ...empty, Overdue: [card({ DeadlineID: 9, CardName: "Old" })], OverdueTotal: 1 };
+  await open();
+  const focus = jest.spyOn(screen.getByRole("heading", { level: 1 }), "focus");
+  schedule = empty;
+  await click("ส่งแล้ว Old");
+  expect(focus).toHaveBeenCalledWith({ preventScroll: true });
 });
 
 test("the panel follows newer data and refuses unlikely years", async () => {

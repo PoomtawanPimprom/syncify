@@ -80,7 +80,7 @@ export default function DeadlinePanel({ card, today, save, onClose, onUnseenFail
   const move = (event: FormEvent) => {
     event.preventDefault();
     const { changes, undo } = moveDueDay(card, dueDay);
-    runAndClose(() => save(card, changes, undo, `เลื่อนวันส่งของ ${card.CardName} เป็น ${fullDay(dayjs(dueDay))}`));
+    runAndClose(() => save(card, changes, undo, `เลื่อนเป็น ${fullDay(dayjs(dueDay))}: ${card.CardName}`));
   };
 
   return (

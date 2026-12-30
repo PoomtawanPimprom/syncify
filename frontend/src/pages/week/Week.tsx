@@ -130,17 +130,16 @@ interface Notice {
   undo?: DeadlineChanges;
 }
 
-const findCard = (schedule: Schedule | null, deadlineID: number | null) =>
-  schedule && deadlineID !== null
-    ? [...schedule.Deadlines, ...schedule.Later, ...schedule.Overdue].find((card) => card.DeadlineID === deadlineID)
-    : undefined;
+// The newest data of a deadline. The lists are cut after a few cards, so one
+// that is missing can still exist, and keeps the data it had.
+const refresh = (card: ScheduledCard, { Deadlines, Later, Overdue }: Schedule) =>
+  [...Deadlines, ...Later, ...Overdue].find(({ DeadlineID }) => DeadlineID === card.DeadlineID) ?? card;
 
 export default function Week() {
   const [params, setParams] = useSearchParams();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [failed, setFailed] = useState(false);
-  // The deadline in the panel; its card comes from the newest data
-  const [openedID, setOpenedID] = useState<number | null>(null);
+  const [opened, setOpened] = useState<ScheduledCard | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const request = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -160,7 +159,7 @@ export default function Week() {
       const result = await GetSchedule(from.toDate(), from.add(7, "day").toDate());
       if (id !== request.current) return;
       setSchedule(result);
-      setOpenedID((openID) => (findCard(result, openID) ? openID : null));
+      setOpened((card) => card && refresh(card, result));
     } catch {
       if (id === request.current) setFailed(true);
     }
@@ -169,7 +168,7 @@ export default function Week() {
   useEffect(() => {
     latestLoad.current = load;
     setSchedule(null);
-    setOpenedID(null);
+    setOpened(null);
     load();
   }, [load]);
 
@@ -183,12 +182,12 @@ export default function Week() {
   useEffect(() => {
     if (!keepFocus.current || document.activeElement !== document.body) return;
     keepFocus.current = false;
-    heading.current?.focus();
-  }, [schedule, failed, notice, openedID]);
+    heading.current?.focus({ preventScroll: true });
+  }, [schedule, failed, notice, opened]);
 
   const openPanel = (card: ScheduledCard) => {
     keepFocus.current = true;
-    setOpenedID(card.DeadlineID);
+    setOpened(card);
   };
 
   const save: SaveChange = async (card, changes, undo, text) => {
@@ -201,8 +200,11 @@ export default function Week() {
     return saved;
   };
 
+  // Joins a notice that still offers a way back, instead of replacing it
+  const reportProblem = (problem: Notice) =>
+    setNotice((shown) => (shown?.undo ? { ...shown, text: `${problem.text} (${shown.text})` } : problem));
   const reportFailure = (card: ScheduledCard) =>
-    setNotice({ text: `บันทึกไม่สำเร็จ: ${card.CardName}`, deadlineID: card.DeadlineID! });
+    reportProblem({ text: `บันทึกไม่สำเร็จ: ${card.CardName}`, deadlineID: card.DeadlineID! });
 
   const hideNotice = () => {
     keepFocus.current = true;
@@ -212,17 +214,13 @@ export default function Week() {
   const takeBack = async ({ deadlineID, undo }: Notice) => {
     hideNotice();
     if (await UpdateDeadline(deadlineID, undo!)) reload();
-    // Another change can have been saved meanwhile, and keeps its own way back
-    else setNotice((newer) => newer
-      ? { ...newer, text: `เลิกทำครั้งก่อนไม่สำเร็จ, ${newer.text}` }
-      : { text: "เลิกทำไม่สำเร็จ ลองอีกครั้ง", deadlineID, undo });
+    else reportProblem({ text: "เลิกทำไม่สำเร็จ", deadlineID, undo });
   };
 
   const goTo = (day: Dayjs) =>
     setParams(day.isSame(mondayOf(today), "day") ? {} : { week: day.format("YYYY-MM-DD") });
 
   const endOfWeek = monday.add(7, "day");
-  const opened = findCard(schedule, openedID);
   const period = `${dayAndMonth(monday)} ถึง ${dayAndMonth(monday.add(6, "day"))}`;
   const cards = schedule?.Deadlines ?? [];
   const nothingAtAll =
@@ -300,7 +298,7 @@ export default function Week() {
           today={today}
           save={save}
           // A panel that is already gone must not close the next one
-          onClose={() => setOpenedID((openID) => (openID === opened.DeadlineID ? null : openID))}
+          onClose={() => setOpened((card) => (card?.DeadlineID === opened.DeadlineID ? null : card))}
           onUnseenFailure={() => reportFailure(opened)}
         />
       )}
