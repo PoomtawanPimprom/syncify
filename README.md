@@ -77,6 +77,13 @@ rule next to the route. Payment routes check the owner in
 `backend/controller/payment.go` instead. Give every new route that takes an ID a
 rule: a login alone does not protect the record.
 
+## Plans
+
+In Thai:
+
+- [Redesign plan](docs/ux-redesign.md)
+- [Feature ideas](docs/feature-ideas.md)
+
 ## Team
 
 - B6424046 นางสาวภัชฎาทอง แดนอินทร์
