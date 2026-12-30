@@ -12,8 +12,8 @@ import (
 )
 
 type schedule struct {
-	Deadlines, Overdue, Undated []scheduledCard
-	OverdueTotal, UndatedTotal  int
+	Deadlines, Later, Overdue, Undated     []scheduledCard
+	LaterTotal, OverdueTotal, UndatedTotal int
 }
 
 type scheduledCard struct {
@@ -83,11 +83,15 @@ func TestSchedulePeriod(t *testing.T) {
 	addCard(t, list, "starts right after", nextMonday, nextMonday.Add(hour))
 	// The same moment written with another offset must sort and compare the same
 	addCard(t, list, "stored in UTC", monday.UTC(), monday.Add(hour).UTC())
+	// The old form can still save an end before the start
+	addCard(t, list, "reversed", nextMonday.Add(48*hour), monday.Add(24*hour))
+	addCard(t, list, "far ahead", monday.AddDate(0, 2, 0), monday.AddDate(0, 2, 1))
 	addCard(t, list, "no deadline")
 
 	got := w.schedule(t, w.owner)
 
-	g.Expect(names(got.Deadlines)).To(Equal([]string{"first moment", "stored in UTC", "last moment", "whole week and more"}))
+	g.Expect(names(got.Deadlines)).To(Equal([]string{"first moment", "stored in UTC", "reversed", "last moment", "whole week and more"}))
+	g.Expect(names(got.Later)).To(Equal([]string{"last moment", "starts right after", "whole week and more", "far ahead"}))
 	g.Expect(names(got.Overdue)).To(Equal([]string{"ended just before"}))
 	g.Expect(names(got.Undated)).To(Equal([]string{"no deadline"}))
 	first := got.Deadlines[0]
@@ -103,9 +107,11 @@ func TestScheduleHidesFinishedWorkFromTheSideLists(t *testing.T) {
 	w, list := newSchedule(t)
 	addCard(t, w.listID, "done this week", monday, monday.Add(time.Hour))
 	addCard(t, w.listID, "done earlier", monday.AddDate(0, 0, -3), monday.AddDate(0, 0, -2))
+	addCard(t, w.listID, "done early", monday.AddDate(0, 0, 8), monday.AddDate(0, 0, 9))
 	addCard(t, w.listID, "done without a date")
 	for i := 0; i < 7; i++ {
 		addCard(t, list, "late", monday.AddDate(0, 0, -3), monday.AddDate(0, 0, -2))
+		addCard(t, list, "later", monday.AddDate(0, 0, 8), monday.AddDate(0, 0, 9))
 		addCard(t, list, "undated")
 	}
 
@@ -113,6 +119,8 @@ func TestScheduleHidesFinishedWorkFromTheSideLists(t *testing.T) {
 
 	g.Expect(names(got.Deadlines)).To(Equal([]string{"done this week"}))
 	g.Expect(got.Deadlines[0].Done).To(BeTrue())
+	g.Expect(got.Later).To(HaveLen(5))
+	g.Expect(got.LaterTotal).To(Equal(7))
 	g.Expect(got.Overdue).To(HaveLen(5))
 	g.Expect(got.OverdueTotal).To(Equal(7))
 	g.Expect(got.Undated).To(HaveLen(5))
@@ -151,6 +159,12 @@ func TestScheduleOnlyShowsOwnActiveProjects(t *testing.T) {
 
 	entity.DB().Where("user_id = ?", w.owner.id).Delete(&entity.Teammate{})
 	g.Expect(visible()).To(BeEmpty(), "left the team")
+}
+
+// Without it every card walks through the deadlines of all users.
+func TestDeadlinesAreIndexedByCard(t *testing.T) {
+	newWorld(t)
+	NewWithT(t).Expect(entity.DB().Migrator().HasIndex(&entity.Deadline{}, "CardID")).To(BeTrue())
 }
 
 func TestScheduleNeedsAValidPeriod(t *testing.T) {
