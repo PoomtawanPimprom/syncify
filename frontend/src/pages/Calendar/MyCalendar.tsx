@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Calendar } from "antd";
-import dayjs, { Dayjs } from "dayjs";
+import { Dayjs } from "dayjs";
 // import ProjectSidebar from "../Project/ProjectSidebar";
 import { DeadlineInterface } from "../../interfaces/Ideadline";
 import { GetCalendarByProjectId } from "../../services/http/deadline/deadline";
+import { coversDay } from "./days";
 import CalendarMenu from "./CalendarMenu"; // Import your CalendarMenu component
 
 interface MyCalendarProps {
@@ -41,10 +42,7 @@ function MyCalendar(props: MyCalendarProps) {
   // ...
   const handleDateSelect = (date: Dayjs) => {
     const deadlinesOnSelectedDate = deadlines.filter(
-      (deadline) =>
-        date.isSame(dayjs(deadline.StartDate), "day") ||
-        (date.isAfter(dayjs(deadline.StartDate), "day") &&
-          date.isBefore(dayjs(deadline.EndDate), "day"))
+      (deadline) => coversDay(deadline, date)
     );
 
     // You can add additional logic here to determine which deadline to prioritize
@@ -60,10 +58,7 @@ function MyCalendar(props: MyCalendarProps) {
 
   const dateCellRender = (date: Dayjs) => {
     const deadlinesOnDate = deadlines.filter(
-      (deadline) =>
-        date.isSame(dayjs(deadline.StartDate), "day") ||
-        (date.isAfter(dayjs(deadline.StartDate), "day") &&
-          date.isBefore(dayjs(deadline.EndDate), "day"))
+      (deadline) => coversDay(deadline, date)
     );
 
     return (
@@ -107,10 +102,7 @@ function MyCalendar(props: MyCalendarProps) {
               setSelectedDate(null); // Reset selected date when closing the modal
             }}
             deadlines={deadlines.filter(
-              (deadline) =>
-                selectedDate?.isSame(dayjs(deadline.StartDate), "day") ||
-                (selectedDate?.isAfter(dayjs(deadline.StartDate), "day") &&
-                  selectedDate?.isBefore(dayjs(deadline.EndDate), "day"))
+              (deadline) => selectedDate && coversDay(deadline, selectedDate)
             )}
           />
         )}
