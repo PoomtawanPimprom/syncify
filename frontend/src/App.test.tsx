@@ -21,7 +21,7 @@ const open = async (path: string, state?: object) => {
 };
 
 const privatePages = [
-  "/dashboard", "/myProject", "/workspace", "/team", "/createteam",
+  "/week", "/dashboard", "/myProject", "/workspace", "/team", "/createteam",
   "/profile", "/payment", "/paymentHistory", "/paymentHistory/edit/1", "/calendar",
 ];
 
