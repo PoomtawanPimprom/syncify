@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate, Link } from "react-router-dom";
 import NavbarV_UnLogIn from "../../etc/Navbar/navbar_UnLogIn/navbar_UnLogIn";
 import './Home.css';
+import { stagger } from "../../motion";
 
 function Home() {
   const navigate = useNavigate();
@@ -43,16 +44,16 @@ function Home() {
         </div>
         <div className="topHeader flex flex-col mt-5 items-center">
           <div className="flex flex-col items-center">
-            <h1 className="font-semibold text-[#06b6d4] mb-20 text-4xl animate-bounce drop-shadow-2xl outline-2">
+            <h1 className="font-semibold text-[#06b6d4] mb-20 text-4xl motion-rise drop-shadow-2xl outline-2">
               Empower your team with Syncify
             </h1>
-            <h4 className="text-white mt-[22rem] mb-15">
+            <h4 className="motion-rise text-white mt-[22rem] mb-15" style={stagger(2)}>
               Unlock Your Team's Potential - Where Ideas Take Flight and
               Projects Soar!
             </h4>
-            <div className="flex w-fit mt-3">
+            <div className="motion-rise flex w-fit mt-3" style={stagger(4)}>
               <button
-                className="bg-gradient-to-r from-cyan-500 to-blue-500 rounded p-4 font-semibold"
+                className="motion-press bg-gradient-to-r from-cyan-500 to-blue-500 rounded p-4 font-semibold"
                 onClick={handleSignUpClick}
               >
                 Sign up for free

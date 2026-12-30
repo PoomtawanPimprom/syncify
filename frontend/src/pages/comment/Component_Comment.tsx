@@ -216,7 +216,7 @@ export default function Comment_Component() {
               {comment.map((Comment) => {
                 return(
                 <>
-                  <div className="Comment-Box flex flex-col w-full">
+                  <div className="motion-rise Comment-Box flex flex-col w-full">
                     <div className="flex flex-row text-[#bfcbdb] border-2 border-[#384148] bg-[#22272b] rounded-lg  p-2 mb-1">
                       <div className="flex flex-row w-4/6">
                         <div className="flex w-2/12">

@@ -71,7 +71,7 @@ function Login(): JSX.Element {
 
   return (
     <div className={styles.wrapper}> {/* Use CSS module classes */}
-      <div className={styles.login_box}>
+      <div className={`${styles.login_box} motion-rise`}>
         <form onSubmit={handleSubmit}>
           <div className={styles["login-header"]}>
             <span>Login</span>

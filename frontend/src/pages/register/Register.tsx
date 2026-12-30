@@ -57,7 +57,7 @@ function Register() {
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.registerBox}>
+      <div className={`${styles.registerBox} motion-rise`}>
         <div className={styles.pictewregist}></div>
 
         <form onSubmit={handleSubmit} className="w-full h-full pl-10">

@@ -94,7 +94,7 @@ export const ProjectCreateModal = ({ visible, onClose, workspaceData }: { visibl
       onClick={handleOnclose}
       className='fixed inset-0 mt-20 mr-5 bg-opacity-30 flex items-start justify-end z-50' >
       {contextHolder}
-      <div className="flex flex-col bg-[#1d2125] p-2 rounded w-[400px] shadow-md text-white animate-fade-down animate-once animate-duration-300">
+      <div className="flex flex-col bg-[#1d2125] p-2 rounded w-[400px] shadow-md text-white motion-rise">
         <h1 className='place-self-center mt-4'>Create project</h1>
         <ConfigProvider
           theme={{

@@ -91,8 +91,8 @@ export const ArchiveModal = ({ visible, onClose, }: { visible: boolean, onClose:
   if (!visible) return null;
 
   return (
-    <div onClick={handleOnclose} id='archiveBg' className=" mt-[60px] h-full bg-black bg-opacity-60 inset-0 z-50 fixed  flex justify-end">
-      <div className=' h-full w-[500px] bg-[#1d2125] animate-fade-left animate-duration-300'>
+    <div onClick={handleOnclose} id='archiveBg' className="motion-fade mt-[60px] h-full bg-black bg-opacity-60 inset-0 z-50 fixed  flex justify-end">
+      <div className=' h-full w-[500px] bg-[#1d2125] motion-side'>
         <div className='m-10'>
           <div className=' mb-10'>
             <span className=' text-white text-xl'>Your archived projects</span>

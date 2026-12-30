@@ -21,6 +21,7 @@ import { GetUserById } from "../../services/http/user/user";
 
 import dayjs from "dayjs";
 import GoBackForwardBtn from "../../etc/goBackForwardBtn/goBackForwardBtn";
+import { stagger } from "../../motion";
 
 const { Content } = Layout;
 
@@ -141,7 +142,7 @@ function PaymentHistory() {
                     <hr></hr>
                     <tbody className="">
                       {Payment.map((data, index) => (
-                        <tr key={index} className="hover:bg-[#9aa8b6]">
+                        <tr key={index} style={stagger(index)} className="motion-rise hover:bg-[#9aa8b6]">
                           <td className="text-center">{index + 1}</td>
                           <td className="text-center">
                             {dayjs(data.PaymentDate).format(

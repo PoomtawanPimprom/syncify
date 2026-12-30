@@ -21,6 +21,7 @@ import { ImageUpload } from '../../interfaces/Iworkspace_upload';
 import { PlusOutlined,ExclamationCircleFilled,EllipsisOutlined,DeleteFilled,EditFilled,CloseCircleFilled,CalendarOutlined } from "@ant-design/icons";
 import NavbarVLogged from "../../etc/Navbar/navbar_common/navbar_common";
 import ConditionalNavbar from '../../etc/Navbar/ConditionalNavbar';
+import { stagger } from '../../motion';
 
 const { Content } = Layout;
 const { TextArea } = Input;
@@ -390,8 +391,8 @@ const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
             <div className='card-syncifyimage'></div>
           </div>
           <div className='cards-containerWs2'>
-            {workspaces.map((workspace: WorkspaceInterface) => (
-              <div className='card-button' key={workspace.ID} >
+            {workspaces.map((workspace: WorkspaceInterface, index) => (
+              <div className='card-button motion-rise' style={stagger(index)} key={workspace.ID} >
                 <div className='card-button-control'>
                   <button 
                     className='button-control disabled'
@@ -466,8 +467,8 @@ const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
       </Content>
 
       {open && (
-        <div className="custom-modal">
-          <div className="modal-content">
+        <div className="custom-modal motion-fade">
+          <div className="modal-content motion-rise">
             <h1>Create WorkSpace</h1>
             <Form
               form={form}
@@ -539,8 +540,8 @@ const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
       )}
 
       {editModalOpen && (
-        <div className="custom-modal">
-          <div className="modal-content">
+        <div className="custom-modal motion-fade">
+          <div className="modal-content motion-rise">
             <h1>Edit WorkSpace</h1>
             <Form
               form={form}

@@ -6,6 +6,7 @@ import CreateCardComponent from "../Card/CreateCardComponent";
 import "./List.css";
 import ListMenu from "./ListMenu/ListMenu";
 import CardMenu from "../Card/CardMenu/CardMenu";
+import { stagger } from "../../motion";
 
 function List() {
   const handleCreateListClick = () => {
@@ -69,7 +70,8 @@ function List() {
         {lists.map((list, index) => (
           <li
             key={list.ID}
-            className="ListBox bg-slate-500 rounded-md mx-2 w-2/12 flex flex-col align-center hover:bg-gradient-to-r from-slate-900 to-teal-900 transition duration-300 ease-in-out"
+            style={stagger(index)}
+            className="motion-rise ListBox bg-slate-500 rounded-md mx-2 w-2/12 flex flex-col align-center hover:bg-gradient-to-r from-slate-900 to-teal-900 transition duration-300 ease-in-out"
           >
             <div className="w-full grid justify-items-end">
               <button
@@ -103,7 +105,7 @@ function List() {
                 ))}
             </ul>
             <button
-              className="bg-slate-700 w-11/12 flex my-3 mx-2 rounded-md mb-10 h-10  items-center "
+              className="motion-press bg-slate-700 w-11/12 flex my-3 mx-2 rounded-md mb-10 h-10  items-center "
               onClick={handleCreateCardClick(list.ID)}
             >
               <div  className="ml-3">+ Add new card</div>
@@ -111,7 +113,7 @@ function List() {
           </li>
         ))}
         <button
-          className="w-10 h-10 bg-slate-400 rounded-md"
+          className="motion-press w-10 h-10 bg-slate-400 rounded-md"
           onClick={handleCreateListClick}
         >
           +
@@ -150,7 +152,7 @@ function List() {
         </div>
       )}
       {showCreateList ? (
-        <div className="flex items-center justify-center h-screen w-screen absolute inset-0 bg-opacity-50 bg-black">
+        <div className="motion-fade flex items-center justify-center h-screen w-screen absolute inset-0 bg-opacity-50 bg-black">
           
             <div className="modal-content-tew    p-4 rounded max-h-72">
               <span className="close ml-10" onClick={handleCreateListClose}>

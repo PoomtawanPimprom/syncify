@@ -211,7 +211,7 @@ function Payment() {
         
         <div className="flex w-full relative justify-center items-center ">
           <div className="flex w-full h-11/12 relative justify-center item-center">
-            <div className="content_payment drop-shadow-xl border-2 border-black animate-fade-up animate-ease-in animate-alternate animate-fill-forwards">
+            <div className="content_payment drop-shadow-xl border-2 border-black motion-rise">
               <div className="Header-in_content_payment">
                 <div className="Header-Text-in_content_payment">
                   <h1 className="text-4xl font-[800] text-slate-900">

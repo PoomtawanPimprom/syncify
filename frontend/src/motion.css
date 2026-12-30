@@ -1,0 +1,84 @@
+/*
+ * Shared motion. Enter = ease-out, 150-200ms, transform and opacity only.
+ *
+ * Every keyframe has only a "from" step, so an element always ends in its own
+ * normal style. No transform is left behind, which would otherwise trap
+ * position: fixed children such as nested dialogs.
+ */
+:root {
+  --motion-fast: 100ms;
+  --motion-base: 150ms;
+  --motion-slow: 200ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes motion-fade {
+  from { opacity: 0; }
+}
+@keyframes motion-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes motion-side {
+  from { opacity: 0; transform: translateX(24px); }
+}
+@keyframes motion-grow {
+  from { transform: scaleX(0); }
+}
+
+/* Backdrops */
+.motion-fade {
+  animation: motion-fade var(--motion-base) var(--ease-enter) backwards;
+}
+
+/* Dialogs, and list items. Set --i to an item's index to stagger a list. */
+.motion-rise {
+  animation: motion-rise var(--motion-slow) var(--ease-enter) backwards;
+  animation-delay: min(calc(var(--i, 0) * 30ms), 180ms);
+}
+
+/* Drawers on the right edge */
+.motion-side {
+  animation: motion-side var(--motion-slow) var(--ease-enter) backwards;
+}
+
+/* A bar that fills from the left. Set its size with transform: scaleX(). */
+.motion-grow {
+  transform-origin: left;
+  transition: transform 300ms var(--ease-enter);
+  animation: motion-grow 300ms var(--ease-enter) backwards;
+}
+
+/* Things to click */
+.motion-lift,
+.motion-press {
+  transition: transform var(--motion-base) var(--ease-enter);
+}
+@media (hover: hover) {
+  .motion-lift:hover { transform: translateY(-3px); }
+}
+.motion-lift:active,
+.motion-press:active {
+  transform: scale(0.98);
+  transition-duration: var(--motion-fast);
+}
+
+/*
+ * People who ask their system for less motion get instant changes. This covers
+ * the libraries too, and keeps animationend events firing for them.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .motion-lift:hover,
+  .motion-lift:active,
+  .motion-press:active {
+    transform: none;
+  }
+}

@@ -25,7 +25,6 @@
     line-height: 120px;
     color: #fff;
     background: var(--2D2D2D, #2D2D2D);
-    transition: transform 0.5s ease-in;
     transform: translateX(100%); 
     position: absolute;
     right: 0;
@@ -41,7 +40,8 @@
     transform: translateX(100%); 
 }
 .setting-project.show {
-    transform: translateX(0); 
+    transform: none;
+    animation: motion-side var(--motion-slow) var(--ease-enter) backwards;
 }
 
 

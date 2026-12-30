@@ -31,6 +31,7 @@ import NavbarVLogged from "../../../etc/Navbar/navbar_common/navbar_common";
 import Modal from "antd/es/modal/Modal";
 import GoBackForwardBtn from "../../../etc/goBackForwardBtn/goBackForwardBtn";
 import ConditionalNavbar from "../../../etc/Navbar/ConditionalNavbar";
+import { stagger } from "../../../motion";
 
 const TeammatePage = () => {
   const navigate = useNavigate();
@@ -457,7 +458,7 @@ const TeammatePage = () => {
                   const currentTeammate = teammate.UserID;
                   console.log(currentRole);
                   return (
-                    <div className="user-box" key={index}>
+                    <div className="user-box motion-rise" style={stagger(index)} key={index}>
                       <div className="teammate-profile-info-box ">
                         <label
                           className="teammate-profile-pic"
