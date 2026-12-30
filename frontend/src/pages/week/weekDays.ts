@@ -15,6 +15,8 @@ export function mondayOf(day: Dayjs): Dayjs {
   return day.subtract((day.day() + 6) % 7, "day").startOf("day");
 }
 
+export const daysOf = (monday: Dayjs) => Array.from({ length: 7 }, (_, index) => monday.add(index, "day"));
+
 // The week in the address bar, or the current one when it is missing or wrong.
 export function weekFromParam(param: string | null, today: Dayjs): Dayjs {
   const day = dayjs(param || "");

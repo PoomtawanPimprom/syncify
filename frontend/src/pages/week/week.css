@@ -102,7 +102,7 @@
   overflow-wrap: anywhere;
 }
 .week-card strong { font-weight: 600; }
-.week-card:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+a.week-card:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .week-status { font-weight: 600; }
 
 .week-project-1 { --project: #1546c0; }
