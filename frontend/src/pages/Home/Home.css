@@ -1,79 +1,31 @@
-@keyframes animate {
-    0% {
-      filter: hue-rotate(0deg);
-    }
-    100% {
-      filter: hue-rotate(360deg);
-    }
-  }
-  
-  .container {
-    position: absolute;
-    width: 400px;
-    left: 50%;
-    top: 25%;
-    transform: skewY(-20deg);
-    animation: animate 5s linear infinite;
-    .cube {
-      position: relative;
-      z-index: 2;
-      &:nth-child(2) {
-        z-index: 1;
-        translate: -60px -60px;
-      }
-      &:nth-child(3) {
-        z-index: 3;
-        translate: 60px 60px;
-      }
-      div {
-        position: absolute;
-        display: flex;
-        flex-direction: column;
-        gap: 30px;
-        translate: calc(-70px * var(--x)) calc(-60px * var(--y));
-        span {
-          position: relative;
-          display: inline-block;
-          width: 50px;
-          height: 50px;
-          background: #dcdcdc;
-          z-index: calc(1 * var(--i));
-          transition: 1.5s;
-          &:hover {
-            transition: 0s;
-            background: #ef4149;
-            filter: drop-shadow(0 0 30px #ef4149);
-            &:before,
-            &:after {
-              transition: 0s;
-              background: #ef4149;
-            }
-          }
-          &:before {
-            content: "";
-            position: absolute;
-            left: -40px;
-            width: 40px;
-            height: 100%;
-            background: #fff;
-            transform-origin: right;
-            transform: skewY(45deg);
-            transition: 1.5s;
-          }
-          &:after {
-            content: "";
-            position: absolute;
-            top: -40px;
-            left: 0px;
-            width: 100%;
-            height: 40px;
-            background: #f2f2f2;
-            transform-origin: bottom;
-            transform: skewX(45deg);
-            transition: 1.5s;
-          }
-        }
-      }
-    }
-  }
-  
+.home-header {
+  display: flex;
+  align-items: center;
+  gap: 6px 22px;
+  padding: 14px 40px;
+}
+.home-brand { margin-right: auto; color: inherit; padding: 6px 0; font-size: 21px; font-weight: 800; }
+.home-login { padding: 10px 0; color: inherit; font-weight: 600; white-space: nowrap; }
+.home-login:hover { color: #1546c0; }
+
+.home-page h1 {
+  max-width: 17em;
+  font-size: clamp(38px, 5.7vw, 82px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.home-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; margin-top: 14px; }
+.home-offer p { max-width: 34em; font-size: 19px; line-height: 1.6; }
+.week-button.is-large { min-height: 52px; padding: 0 30px; border-radius: 26px; font-size: 17px; }
+.home-note { margin-top: 10px; }
+
+@media (max-width: 719px) {
+  .home-header { padding: 10px 20px; }
+  .home-offer p { font-size: 17px; }
+}
+
+/* The example has to be seen whole, also on tablets */
+@media (max-width: 899px) {
+  .home-page .week-grid { min-width: 0; }
+  .home-page .week-grid .week-card { padding: 10px; overflow-wrap: anywhere; }
+}

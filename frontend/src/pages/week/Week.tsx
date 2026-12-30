@@ -1,144 +1,12 @@
 import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import dayjs, { Dayjs } from "dayjs";
-import "@fontsource/noto-sans-thai/400.css";
-import "@fontsource/noto-sans-thai/600.css";
-import "@fontsource/noto-sans-thai/700.css";
-import "@fontsource/noto-sans-thai/800.css";
 
 import MainNav from "../../etc/Navbar/mainNav/MainNav";
 import { CreateDeadline } from "../../services/http/deadline/deadline";
 import { GetSchedule, Schedule, ScheduledCard } from "../../services/http/schedule/schedule";
-import { stagger } from "../../motion";
-import {
-  columnsIn, dayAndMonth, dayNames, fullDay, headline, mondayOf, statusOf, weekFromParam,
-} from "./weekDays";
-import "./week.css";
-
-const projectColors = 6;
-const statusText = { done: "เสร็จแล้ว", late: "เลยกำหนด", today: "ส่งวันนี้", planned: "" };
-
-function useNarrowScreen() {
-  const query = "(max-width: 719px)";
-  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const update = () => setNarrow(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return narrow;
-}
-
-function BoardLink({ card, className, children, style }: {
-  card: ScheduledCard;
-  className?: string;
-  children: React.ReactNode;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <Link to="/projectPage" state={{ projectID: card.ProjectID }} className={className} style={style}>
-      {children}
-    </Link>
-  );
-}
-
-function CardBlock({ card, today, endOfWeek, style }: {
-  card: ScheduledCard;
-  today: Dayjs;
-  endOfWeek: Dayjs;
-  style?: React.CSSProperties;
-}) {
-  const status = statusOf(card, today);
-  const end = dayjs(card.EndDate);
-  const details = [
-    // A card can have several deadlines, so say which one this is
-    card.DeadlineName !== card.CardName && card.DeadlineName,
-    card.ProjectName,
-    card.ListName,
-    end.isBefore(endOfWeek) ? "" : `ถึง ${dayAndMonth(end)}`,
-  ];
-  return (
-    <BoardLink
-      card={card}
-      style={style}
-      className={`week-card motion-rise motion-press week-${status} week-project-${card.ProjectID % projectColors}`}
-    >
-      <strong>{card.CardName}</strong>
-      <span>{details.filter(Boolean).join(", ")}</span>
-      {statusText[status] && <span className="week-status">{statusText[status]}</span>}
-    </BoardLink>
-  );
-}
-
-function DayName({ day, today }: { day: Dayjs; today: Dayjs }) {
-  return (
-    <span className="week-day-name">
-      {dayNames[day.day()]}
-      {day.isSame(today, "day") && <span className="week-day-today"> วันนี้</span>}
-    </span>
-  );
-}
-
-const dayClass = (day: Dayjs, today: Dayjs) =>
-  `week-day${day.isSame(today, "day") ? " is-today" : ""}${day.day() % 6 === 0 ? " is-weekend" : ""}`;
-
-// Wide screens: one bar per deadline, from its start to its due day.
-function WeekGrid({ cards, days, today }: { cards: ScheduledCard[]; days: Dayjs[]; today: Dayjs }) {
-  const endOfWeek = days[0].add(7, "day");
-  const todayColumn = days.findIndex((day) => day.isSame(today, "day"));
-  return (
-    <div className="week-scroll">
-      <div className="week-grid">
-        {todayColumn >= 0 && <div className="week-today-column" style={{ gridColumn: todayColumn + 1 }} />}
-        {days.map((day, index) => (
-          <div key={index} className={dayClass(day, today)} style={{ gridColumn: index + 1 }}>
-            <DayName day={day} today={today} />
-            <span className="week-day-number">{day.date()}</span>
-          </div>
-        ))}
-        <div className="week-bars">
-          {cards.map((card, index) => {
-            const [first, last] = columnsIn(card, days[0]);
-            return (
-              <CardBlock
-                key={card.DeadlineID}
-                card={card}
-                today={today}
-                endOfWeek={endOfWeek}
-                style={{ gridColumn: `${first + 1} / ${last + 2}`, ...stagger(index) }}
-              />
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Narrow screens: one row per day, with the work due that day.
-function DayList({ cards, days, today }: { cards: ScheduledCard[]; days: Dayjs[]; today: Dayjs }) {
-  const endOfWeek = days[0].add(7, "day");
-  return (
-    <ol className="week-list">
-      {days.map((day, index) => (
-        <li key={index} className={dayClass(day, today)}>
-          <span className="week-list-date">
-            <span className="week-day-number">{day.date()}</span>
-            <DayName day={day} today={today} />
-          </span>
-          <span className="week-list-cards">
-            {cards
-              .filter((card) => dayjs(card.EndDate).isSame(day, "day"))
-              .map((card) => (
-                <CardBlock key={card.DeadlineID} card={card} today={today} endOfWeek={endOfWeek} style={stagger(index)} />
-              ))}
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
+import WeekBoard, { BoardLink } from "./WeekBoard";
+import { dayAndMonth, fullDay, headline, mondayOf, weekFromParam } from "./weekDays";
 
 // Gives a card a due day without leaving the page. The day ends at 23:59.
 function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs; onSaved: () => void }) {
@@ -221,7 +89,6 @@ function SideList({ title, cards, total, children }: {
 
 export default function Week() {
   const [params, setParams] = useSearchParams();
-  const narrow = useNarrowScreen();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [failed, setFailed] = useState(false);
   const request = useRef(0);
@@ -255,9 +122,8 @@ export default function Week() {
   const goTo = (day: Dayjs) =>
     setParams(day.isSame(mondayOf(today), "day") ? {} : { week: day.format("YYYY-MM-DD") });
 
-  const days = Array.from({ length: 7 }, (_, index) => monday.add(index, "day"));
   const endOfWeek = monday.add(7, "day");
-  const period = `${dayAndMonth(days[0])} ถึง ${dayAndMonth(days[6])}`;
+  const period = `${dayAndMonth(monday)} ถึง ${dayAndMonth(monday.add(6, "day"))}`;
   const cards = (schedule?.Deadlines ?? []).filter((card) => dayjs(card.StartDate).isBefore(endOfWeek) || dayjs(card.EndDate).isBefore(endOfWeek));
   const later = (schedule?.Deadlines ?? []).filter((card) => !card.Done && !dayjs(card.EndDate).isBefore(endOfWeek));
   const nothingAtAll =
@@ -289,9 +155,7 @@ export default function Week() {
           </div>
         )}
 
-        {narrow
-          ? <DayList cards={cards} days={days} today={today} />
-          : <WeekGrid cards={cards} days={days} today={today} />}
+        <WeekBoard cards={cards} monday={monday} today={today} />
 
         {isCurrent && nothingAtAll && (
           <section className="week-start">
