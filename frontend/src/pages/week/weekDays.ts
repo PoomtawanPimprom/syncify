@@ -1,4 +1,5 @@
 import dayjs, { Dayjs } from "dayjs";
+import { DeadlineChanges } from "../../services/http/deadline/deadline";
 import { ScheduledCard } from "../../services/http/schedule/schedule";
 
 export const dayNames = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
@@ -32,6 +33,20 @@ export function columnsIn(card: ScheduledCard, monday: Dayjs): [number, number] 
     Math.min(6, Math.max(0, dayjs(date).startOf("day").diff(monday, "day")));
   const last = column(card.EndDate);
   return [Math.min(column(card.StartDate), last), last];
+}
+
+// Moves a deadline to another day at the same time of day, and back. The start
+// only moves when it would come after the end.
+export function moveDueDay(card: ScheduledCard, dueDay: string): { changes: DeadlineChanges; undo: DeadlineChanges } {
+  const old = dayjs(card.EndDate);
+  const end = dayjs(dueDay).hour(old.hour()).minute(old.minute()).second(old.second());
+  const changes: DeadlineChanges = { endDate: end.toISOString() };
+  const undo: DeadlineChanges = { endDate: card.EndDate! };
+  if (end.isBefore(card.StartDate)) {
+    changes.startDate = changes.endDate;
+    undo.startDate = card.StartDate!;
+  }
+  return { changes, undo };
 }
 
 export type Status = "done" | "late" | "today" | "planned";

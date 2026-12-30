@@ -3,8 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import dayjs, { Dayjs } from "dayjs";
 
 import MainNav from "../../etc/Navbar/mainNav/MainNav";
-import { CreateDeadline } from "../../services/http/deadline/deadline";
+import { CreateDeadline, DeadlineChanges, UpdateDeadline } from "../../services/http/deadline/deadline";
 import { GetSchedule, Schedule, ScheduledCard } from "../../services/http/schedule/schedule";
+import DeadlinePanel, { deliver, SaveChange } from "./DeadlinePanel";
 import WeekBoard, { BoardLink } from "./WeekBoard";
 import { dayAndMonth, fullDay, headline, mondayOf, weekFromParam } from "./weekDays";
 
@@ -66,10 +67,36 @@ function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs
   );
 }
 
-function SideList({ title, cards, total, children }: {
+// Overdue work is mostly work that was delivered but never marked, so that
+// takes one click here.
+function LateCard({ card, save }: { card: ScheduledCard; save: SaveChange }) {
+  const [state, setState] = useState<"" | "saving" | "failed">("");
+  return (
+    <span className="week-side-actions">
+      <span className="week-late-date">{fullDay(dayjs(card.EndDate))}</span>
+      <button
+        type="button"
+        className="week-button is-soft"
+        aria-label={`ส่งแล้ว ${card.CardName}`}
+        disabled={state === "saving"}
+        onClick={async () => {
+          setState("saving");
+          setState((await deliver(card, save)) ? "" : "failed");
+        }}
+      >
+        ส่งแล้ว
+      </button>
+      {state === "failed" && <span role="alert" className="week-error">บันทึกไม่สำเร็จ ลองอีกครั้ง</span>}
+    </span>
+  );
+}
+
+function SideList({ title, cards, total, onOpen, children }: {
   title: string;
   cards: ScheduledCard[];
   total: number;
+  // Cards without a deadline lead to their board instead
+  onOpen?: (card: ScheduledCard) => void;
   children: (card: ScheduledCard) => React.ReactNode;
 }) {
   if (cards.length === 0) return null;
@@ -80,7 +107,9 @@ function SideList({ title, cards, total, children }: {
         {cards.map((card) => (
           <li key={card.DeadlineID ?? `card-${card.CardID}`}>
             <span className="week-side-name">
-              <BoardLink card={card}>{card.CardName}</BoardLink>
+              {onOpen
+                ? <button type="button" onClick={() => onOpen(card)}>{card.CardName}</button>
+                : <BoardLink card={card}>{card.CardName}</BoardLink>}
               <span className="week-muted">{card.ProjectName}</span>
             </span>
             {children(card)}
@@ -92,10 +121,18 @@ function SideList({ title, cards, total, children }: {
   );
 }
 
+interface Notice {
+  text: string;
+  deadlineID: number;
+  undo: DeadlineChanges;
+}
+
 export default function Week() {
   const [params, setParams] = useSearchParams();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [failed, setFailed] = useState(false);
+  const [opened, setOpened] = useState<ScheduledCard | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const request = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const keepFocus = useRef(false);
@@ -121,6 +158,7 @@ export default function Week() {
   useEffect(() => {
     latestLoad.current = load;
     setSchedule(null);
+    setOpened(null);
     load();
   }, [load]);
 
@@ -136,6 +174,22 @@ export default function Week() {
     keepFocus.current = false;
     heading.current?.focus();
   }, [schedule, failed]);
+
+  const save: SaveChange = async (card, changes, undo, text) => {
+    const deadlineID = card.DeadlineID!;
+    const saved = await UpdateDeadline(deadlineID, changes);
+    if (saved) {
+      setNotice({ text, deadlineID, undo });
+      reload();
+    }
+    return saved;
+  };
+
+  const takeBack = async ({ deadlineID, undo }: Notice) => {
+    setNotice(null);
+    if (await UpdateDeadline(deadlineID, undo)) reload();
+    else setNotice({ text: "เลิกทำไม่สำเร็จ ลองอีกครั้ง", deadlineID, undo });
+  };
 
   const goTo = (day: Dayjs) =>
     setParams(day.isSame(mondayOf(today), "day") ? {} : { week: day.format("YYYY-MM-DD") });
@@ -154,7 +208,7 @@ export default function Week() {
   return (
     <div className="week-page" lang="th">
       <MainNav />
-      <main>
+      <main className={notice ? "has-notice" : undefined}>
         <header className="week-header">
           <h1 ref={heading} tabIndex={-1} aria-live="polite">{title}</h1>
           <div className="week-actions">
@@ -173,7 +227,7 @@ export default function Week() {
           </div>
         )}
 
-        <WeekBoard cards={cards} monday={monday} today={today} />
+        <WeekBoard cards={cards} monday={monday} today={today} onOpen={setOpened} />
 
         {isCurrent && nothingAtAll && (
           <section className="week-start">
@@ -186,11 +240,11 @@ export default function Week() {
         {schedule && (
           <div className="week-side">
             {isCurrent && (
-              <SideList title="เลยกำหนด" cards={schedule.Overdue} total={schedule.OverdueTotal}>
-                {(card) => <span className="week-late-date">{fullDay(dayjs(card.EndDate))}</span>}
+              <SideList title="เลยกำหนด" cards={schedule.Overdue} total={schedule.OverdueTotal} onOpen={setOpened}>
+                {(card) => <LateCard card={card} save={save} />}
               </SideList>
             )}
-            <SideList title="ส่งหลังจากนี้" cards={schedule.Later} total={schedule.LaterTotal}>
+            <SideList title="ส่งหลังจากนี้" cards={schedule.Later} total={schedule.LaterTotal} onOpen={setOpened}>
               {(card) => <span className="week-side-date">{fullDay(dayjs(card.EndDate))}</span>}
             </SideList>
             {isCurrent && (
@@ -201,6 +255,18 @@ export default function Week() {
           </div>
         )}
       </main>
+      <div role="status" className="week-notice-area">
+        {notice && (
+          <div className="week-notice motion-rise">
+            <span>{notice.text}</span>
+            <button type="button" className="week-button" onClick={() => takeBack(notice)}>เลิกทำ</button>
+            <button type="button" className="week-button" onClick={() => setNotice(null)}>ปิด</button>
+          </div>
+        )}
+      </div>
+      {opened && (
+        <DeadlinePanel card={opened} today={today} save={save} onClose={() => setOpened(null)} />
+      )}
     </div>
   );
 }

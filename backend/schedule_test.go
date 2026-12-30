@@ -18,7 +18,7 @@ type schedule struct {
 
 type scheduledCard struct {
 	DeadlineName, CardName, ListName, ProjectName string
-	EndDate                                       *time.Time
+	EndDate, DeliveredAt                          *time.Time
 	ProjectID                                     uint
 	Done                                          bool
 }

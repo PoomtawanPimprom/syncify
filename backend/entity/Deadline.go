@@ -12,6 +12,7 @@ type Deadline struct {
 	Description	 			string `valid:"required~Please fill DeadlineDescription"`
 	StartDate	 	time.Time 
 	EndDate			time.Time
+	DeliveredAt		*time.Time
 
 	//FK 
 	CalendarID	*uint

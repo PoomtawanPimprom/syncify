@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"strconv"
+	"time"
 
 
 )
@@ -84,6 +85,58 @@ func CreateDeadline(c *gin.Context) {
     c.JSON(http.StatusOK, gin.H{"status": "ok", "message": "Deadline created successfully", "deadline": deadline, "data": newDeadline})
 }
 
+
+// UpdateDeadline moves a deadline or marks it as delivered. Fields that are
+// left out stay as they are.
+//
+// PATCH /users/updateDeadline/:DeadlineId {startDate, endDate, delivered}
+func UpdateDeadline(c *gin.Context) {
+	var body struct {
+		StartDate *time.Time
+		EndDate   *time.Time
+		Delivered *bool
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var deadline entity.Deadline
+	if err := entity.DB().Where("id = ?", c.Param("DeadlineId")).First(&deadline).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "deadline not found"})
+		return
+	}
+
+	changes := map[string]interface{}{}
+	if body.StartDate != nil || body.EndDate != nil {
+		start, end := deadline.StartDate, deadline.EndDate
+		if body.StartDate != nil {
+			start = *body.StartDate
+		}
+		if body.EndDate != nil {
+			end = *body.EndDate
+		}
+		if end.Before(start) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "the end must not be before the start"})
+			return
+		}
+		changes["start_date"], changes["end_date"] = start, end
+	}
+	if body.Delivered != nil && *body.Delivered != (deadline.DeliveredAt != nil) {
+		// Saying it twice keeps the first time
+		changes["delivered_at"] = nil
+		if *body.Delivered {
+			changes["delivered_at"] = time.Now()
+		}
+	}
+	if len(changes) > 0 {
+		if err := entity.DB().Model(&deadline).Updates(changes).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+	}
+	c.JSON(http.StatusOK, gin.H{"data": deadline})
+}
 
 func DeleteDeadline(c *gin.Context) {
 	DeadlineId := c.Param("DeadlineId")

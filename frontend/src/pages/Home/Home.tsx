@@ -25,7 +25,7 @@ function Home() {
           </div>
         </section>
         <section aria-label="ตัวอย่างหน้าสัปดาห์นี้">
-          <WeekBoard cards={exampleWeek(today)} monday={mondayOf(today)} today={today} isExample />
+          <WeekBoard cards={exampleWeek(today)} monday={mondayOf(today)} today={today} />
           <p className="week-muted home-note">ตัวอย่างงานของทีมหนึ่งในสัปดาห์นี้</p>
         </section>
       </main>

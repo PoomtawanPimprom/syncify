@@ -16,6 +16,7 @@ export function exampleWeek(today: Dayjs): ScheduledCard[] {
     DeadlineID: start * 100 + end,
     CardID: start * 100 + end,
     Done: ListName === "Done",
+    DeliveredAt: null,
     StartDate: monday.add(Math.max(0, start), "day").toISOString(),
     EndDate: monday.add(end, "day").toISOString(),
   });

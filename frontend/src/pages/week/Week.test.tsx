@@ -9,21 +9,32 @@ const monday = mondayOf(now);
 const nextWeek = monday.add(9, "day").hour(12);
 const card = (more: object) => ({
   DeadlineID: 1, DeadlineName: "Draft", CardID: 1, CardName: "Card", ListName: "Doing", Done: false,
-  ProjectID: 7, ProjectName: "Website", StartDate: now.toISOString(), EndDate: now.toISOString(), ...more,
+  ProjectID: 7, ProjectName: "Website", StartDate: now.toISOString(), EndDate: now.toISOString(), DeliveredAt: null, ...more,
 });
 const empty = { Deadlines: [], Later: [], LaterTotal: 0, Overdue: [], OverdueTotal: 0, Undated: [], UndatedTotal: 0 };
 
 let schedule: object | null;
 let requests: { url: string; init?: RequestInit }[];
+let updatesWork: boolean;
+
+beforeAll(() => {
+  // jsdom has the dialog element, but not its methods
+  Object.assign(HTMLDialogElement.prototype, {
+    showModal(this: HTMLDialogElement) { this.setAttribute("open", ""); },
+    close(this: HTMLDialogElement) { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); },
+  });
+});
 
 beforeEach(() => {
   localStorage.clear();
   requests = [];
+  updatesWork = true;
   window.matchMedia = ((media: string) => ({
     matches: false, media, addEventListener() {}, removeEventListener() {},
   })) as any;
   global.fetch = jest.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     requests.push({ url: String(url), init });
+    if (init?.method === "PATCH") return { status: 200, ok: updatesWork, json: async () => ({}) } as Response;
     const isSchedule = String(url).includes("/users/schedule");
     const data = isSchedule ? schedule : { ID: 1, FullName: "Ada Lovelace" };
     return { status: data ? 200 : 500, ok: !!data, json: async () => ({ data }) } as Response;
@@ -46,6 +57,12 @@ const open = async (path = "/week") => {
     );
   });
 };
+const click = async (name: string | RegExp) => {
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name })); });
+};
+const updates = () =>
+  requests.filter(({ init }) => init?.method === "PATCH")
+    .map(({ url, init }) => [url.split("/").pop(), JSON.parse(String(init!.body))]);
 const scheduleRequests = () => requests.filter(({ url }) => url.includes("/users/schedule"));
 const section = (name: string) => within(screen.getByRole("heading", { name }).closest("section")!);
 
@@ -74,7 +91,8 @@ test("shows what is due and opens its board", async () => {
   expect(section("เลยกำหนด").getByText("Old")).toBeInTheDocument();
   expect(section("เลยกำหนด").getByText("และอีก 7 การ์ด")).toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("link", { name: /Form.*Draft, Website, Doing.*ส่งวันนี้/ }));
+  await click(/Form.*Draft, Website, Doing.*ส่งวันนี้/);
+  fireEvent.click(within(screen.getByRole("dialog", { name: "Form" })).getByRole("link", { name: "Website" }));
   expect(screen.getByText("board 7")).toBeInTheDocument();
 });
 
@@ -131,7 +149,7 @@ test("a saved due day cannot be saved again, even when the list fails to reload"
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "บันทึกวันส่ง" })); });
 
   expect(screen.getByRole("alert")).toHaveTextContent("โหลดกำหนดส่งไม่สำเร็จ");
-  expect(screen.getByRole("status")).toHaveTextContent("บันทึกแล้ว");
+  expect(screen.getByText("บันทึกแล้ว")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /วันส่ง/ })).toBeNull();
 });
 
@@ -174,4 +192,67 @@ test("cancelling the form gives the focus back to its button", async () => {
   fireEvent.click(screen.getByRole("button", { name: "ใส่วันส่งให้ Text" }));
   fireEvent.click(screen.getByRole("button", { name: "ยกเลิก" }));
   expect(screen.getByRole("button", { name: "ใส่วันส่งให้ Text" })).toHaveFocus();
+});
+
+test("marks overdue work as delivered in one click, and takes it back", async () => {
+  const late = { ...empty, Overdue: [card({ DeadlineID: 9, CardName: "Old", EndDate: monday.subtract(3, "day").toISOString() })], OverdueTotal: 1 };
+  schedule = late;
+  await open();
+  schedule = empty;
+  await click("ส่งแล้ว Old");
+  expect(updates()).toEqual([["9", { delivered: true }]]);
+  expect(screen.queryByRole("heading", { name: "เลยกำหนด" })).toBeNull();
+  expect(screen.getByText("ส่งแล้ว: Old")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+
+  schedule = late;
+  await click("เลิกทำ");
+  expect(updates()[1]).toEqual(["9", { delivered: false }]);
+  expect(section("เลยกำหนด").getByText("Old")).toBeInTheDocument();
+  expect(screen.queryByText("ส่งแล้ว: Old")).toBeNull();
+});
+
+test("a change that fails says so and changes nothing", async () => {
+  schedule = { ...empty, Overdue: [card({ DeadlineID: 9, CardName: "Old" })], OverdueTotal: 1 };
+  updatesWork = false;
+  await open();
+  await click("ส่งแล้ว Old");
+  expect(screen.getByRole("alert")).toHaveTextContent("บันทึกไม่สำเร็จ");
+  expect(scheduleRequests()).toHaveLength(1);
+
+  await click("Old");
+  await click("ส่งแล้ว");
+  expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent("บันทึกไม่สำเร็จ");
+});
+
+test("moves a due day and can put it back", async () => {
+  const end = now.hour(17).minute(30).second(0).millisecond(0);
+  schedule = { ...empty, Deadlines: [card({ CardName: "Form", StartDate: monday.subtract(9, "day").toISOString(), EndDate: end.toISOString() })] };
+  await open();
+  await click(/^Form/);
+  expect(screen.getByRole("button", { name: "บันทึกวันส่ง" })).toBeDisabled();
+  const next = end.add(5, "day");
+  fireEvent.change(screen.getByLabelText("กำหนดส่ง"), { target: { value: next.format("YYYY-MM-DD") } });
+  await click("บันทึกวันส่ง");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(updates()).toEqual([["1", { endDate: next.toISOString() }]]);
+  await click("เลิกทำ");
+  expect(updates()[1]).toEqual(["1", { endDate: end.toISOString() }]);
+});
+
+test("delivered work can be reopened, work in the Done list can not", async () => {
+  schedule = {
+    ...empty,
+    Deadlines: [
+      card({ CardName: "Sent", Done: true, DeliveredAt: now.toISOString() }),
+      card({ DeadlineID: 2, CardID: 2, CardName: "Moved", ListName: "Done", Done: true }),
+    ],
+  };
+  await open();
+  await click(/^Moved.*เสร็จแล้ว/);
+  expect(screen.queryByRole("button", { name: /^(ส่งแล้ว|เปลี่ยนเป็นยังไม่ส่ง)$/ })).toBeNull();
+  await click("ปิด");
+  await click(/^Sent.*ส่งแล้ว/);
+  await click("เปลี่ยนเป็นยังไม่ส่ง");
+  expect(updates()).toEqual([["1", { delivered: false }]]);
 });

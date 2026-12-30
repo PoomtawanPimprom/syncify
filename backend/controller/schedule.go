@@ -15,6 +15,7 @@ type scheduledCard struct {
 	DeadlineName string
 	StartDate    *time.Time
 	EndDate      *time.Time
+	DeliveredAt  *time.Time
 	CardID       uint
 	CardName     string
 	ListName     string
@@ -26,7 +27,10 @@ type scheduledCard struct {
 // The side lists only need to show that there is more
 const sideListLimit = 5
 
-const scheduledColumns = `c.id AS card_id, c.card_name, l.list_name, l.list_name = 'Done' AS done,
+// Work is finished when it was delivered or when its card is in the Done list
+const isOpen = `(d.delivered_at IS NULL AND COALESCE(l.list_name, '') <> 'Done')`
+
+const scheduledColumns = `c.id AS card_id, c.card_name, l.list_name, NOT (` + isOpen + `) AS done,
 	p.id AS project_id, p.project_name`
 
 // Cards the user can see and that are still in use: archived projects and
@@ -62,10 +66,10 @@ func GetSchedule(c *gin.Context) {
 	const layout = "2006-01-02 15:04:05"
 	start, end := from.UTC().Format(layout), to.UTC().Format(layout)
 
-	const withDeadline = "SELECT d.id AS deadline_id, d.deadline_name, d.start_date, d.end_date, " + scheduledColumns + visibleCards
-	const isLater = " AND datetime(d.end_date) >= ? AND l.list_name <> 'Done'"
-	const isOverdue = " AND datetime(d.end_date) < ? AND l.list_name <> 'Done'"
-	const isUndated = " AND d.id IS NULL AND l.list_name <> 'Done'"
+	const withDeadline = "SELECT d.id AS deadline_id, d.deadline_name, d.start_date, d.end_date, d.delivered_at, " + scheduledColumns + visibleCards
+	const isLater = " AND datetime(d.end_date) >= ? AND " + isOpen
+	const isOverdue = " AND datetime(d.end_date) < ? AND " + isOpen
+	const isUndated = " AND d.id IS NULL AND " + isOpen
 
 	deadlines, later, overdue, undated := []scheduledCard{}, []scheduledCard{}, []scheduledCard{}, []scheduledCard{}
 	var laterTotal, overdueTotal, undatedTotal int64
