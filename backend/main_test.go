@@ -228,6 +228,7 @@ func TestOutsiderIsDenied(t *testing.T) {
 
 		{"GET", fmt.Sprintf("/users/projectGetDeadlineFromID/%d", project), nil},
 		{"POST", "/users/createDeadlineFromCalendarID", gin.H{"DeadlineName": "a", "Description": "b", "CardID": w.cardID}},
+		{"PATCH", fmt.Sprintf("/users/updateDeadline/%d", w.deadlineID), gin.H{"delivered": true}},
 		{"DELETE", fmt.Sprintf("/users/deleteDeadlineFromID/%d", w.deadlineID), nil},
 	}
 	for _, c := range cases {
@@ -263,6 +264,7 @@ func TestOwnerKeepsAccess(t *testing.T) {
 		{"POST", "/comment", gin.H{"CommentText": "hi", "UserID": owner.id, "CardID": w.cardID}},
 		{"PATCH", "/comment", gin.H{"ID": w.commentID, "CommentText": "edited"}},
 		{"DELETE", fmt.Sprintf("/comment/%d", w.commentID), nil},
+		{"PATCH", fmt.Sprintf("/users/updateDeadline/%d", w.deadlineID), gin.H{"delivered": true}},
 		{"DELETE", fmt.Sprintf("/users/deleteDeadlineFromID/%d", w.deadlineID), nil},
 		// The frontend deletes the team first and its members second
 		{"DELETE", fmt.Sprintf("/users/team/%d", owner.teamID), nil},

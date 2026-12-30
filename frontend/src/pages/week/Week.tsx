@@ -3,10 +3,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import dayjs, { Dayjs } from "dayjs";
 
 import MainNav from "../../etc/Navbar/mainNav/MainNav";
-import { CreateDeadline } from "../../services/http/deadline/deadline";
+import { CreateDeadline, DeadlineChanges, UpdateDeadline } from "../../services/http/deadline/deadline";
 import { GetSchedule, Schedule, ScheduledCard } from "../../services/http/schedule/schedule";
+import DeadlinePanel, { deliver, SaveChange, useSaving } from "./DeadlinePanel";
 import WeekBoard, { BoardLink } from "./WeekBoard";
-import { dayAndMonth, fullDay, headline, mondayOf, weekFromParam } from "./weekDays";
+import { dayAndMonth, fullDay, headline, lastDueDay, mondayOf, weekFromParam } from "./weekDays";
 
 // Gives a card a due day without leaving the page. The day ends at 23:59.
 function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs; onSaved: () => void }) {
@@ -54,6 +55,7 @@ function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs
         required
         autoFocus
         min={today.format("YYYY-MM-DD")}
+        max={lastDueDay(today)}
         defaultValue={today.format("YYYY-MM-DD")}
         aria-label={`วันส่งของ ${card.CardName}`}
       />
@@ -66,10 +68,37 @@ function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs
   );
 }
 
-function SideList({ title, cards, total, children }: {
+// Overdue work is mostly work that was delivered but never marked, so that
+// takes one click here.
+function LateCard({ card, save, onUnseenFailure }: {
+  card: ScheduledCard;
+  save: SaveChange;
+  onUnseenFailure: () => void;
+}) {
+  const { state, run } = useSaving(onUnseenFailure);
+  return (
+    <span className="week-side-actions">
+      <span className="week-late-date">{fullDay(dayjs(card.EndDate))}</span>
+      <button
+        type="button"
+        className="week-button is-soft"
+        aria-label={`ส่งแล้ว ${card.CardName}`}
+        aria-disabled={state === "saving"}
+        onClick={() => run(() => deliver(card, save))}
+      >
+        ส่งแล้ว
+      </button>
+      {state === "failed" && <span role="alert" className="week-error">บันทึกไม่สำเร็จ ลองอีกครั้ง</span>}
+    </span>
+  );
+}
+
+function SideList({ title, cards, total, onOpen, children }: {
   title: string;
   cards: ScheduledCard[];
   total: number;
+  // Cards without a deadline lead to their board instead
+  onOpen?: (card: ScheduledCard) => void;
   children: (card: ScheduledCard) => React.ReactNode;
 }) {
   if (cards.length === 0) return null;
@@ -80,7 +109,9 @@ function SideList({ title, cards, total, children }: {
         {cards.map((card) => (
           <li key={card.DeadlineID ?? `card-${card.CardID}`}>
             <span className="week-side-name">
-              <BoardLink card={card}>{card.CardName}</BoardLink>
+              {onOpen
+                ? <button type="button" onClick={() => onOpen(card)}>{card.CardName}</button>
+                : <BoardLink card={card}>{card.CardName}</BoardLink>}
               <span className="week-muted">{card.ProjectName}</span>
             </span>
             {children(card)}
@@ -92,10 +123,24 @@ function SideList({ title, cards, total, children }: {
   );
 }
 
+interface Notice {
+  text: string;
+  deadlineID: number;
+  // Missing when there is nothing to take back
+  undo?: DeadlineChanges;
+}
+
+// The newest data of a deadline. The lists are cut after a few cards, so one
+// that is missing can still exist, and keeps the data it had.
+const refresh = (card: ScheduledCard, { Deadlines, Later, Overdue }: Schedule) =>
+  [...Deadlines, ...Later, ...Overdue].find(({ DeadlineID }) => DeadlineID === card.DeadlineID) ?? card;
+
 export default function Week() {
   const [params, setParams] = useSearchParams();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [failed, setFailed] = useState(false);
+  const [opened, setOpened] = useState<ScheduledCard | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const request = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const keepFocus = useRef(false);
@@ -112,7 +157,9 @@ export default function Week() {
     setFailed(false);
     try {
       const result = await GetSchedule(from.toDate(), from.add(7, "day").toDate());
-      if (id === request.current) setSchedule(result);
+      if (id !== request.current) return;
+      setSchedule(result);
+      setOpened((card) => card && refresh(card, result));
     } catch {
       if (id === request.current) setFailed(true);
     }
@@ -121,10 +168,11 @@ export default function Week() {
   useEffect(() => {
     latestLoad.current = load;
     setSchedule(null);
+    setOpened(null);
     load();
   }, [load]);
 
-  // Reloading removes the button that was used, which would send keyboard
+  // Many actions remove the button that was used, which would send keyboard
   // users back to the top of the document
   const reload = () => {
     keepFocus.current = true;
@@ -134,8 +182,40 @@ export default function Week() {
   useEffect(() => {
     if (!keepFocus.current || document.activeElement !== document.body) return;
     keepFocus.current = false;
-    heading.current?.focus();
-  }, [schedule, failed]);
+    heading.current?.focus({ preventScroll: true });
+  }, [schedule, failed, notice, opened]);
+
+  const openPanel = (card: ScheduledCard) => {
+    keepFocus.current = true;
+    setOpened(card);
+  };
+
+  const save: SaveChange = async (card, changes, undo, text) => {
+    const deadlineID = card.DeadlineID!;
+    const saved = await UpdateDeadline(deadlineID, changes);
+    if (saved) {
+      setNotice({ text, deadlineID, undo });
+      reload();
+    }
+    return saved;
+  };
+
+  // Joins a notice that still offers a way back, instead of replacing it
+  const reportProblem = (problem: Notice) =>
+    setNotice((shown) => (shown?.undo ? { ...shown, text: `${problem.text} (${shown.text})` } : problem));
+  const reportFailure = (card: ScheduledCard) =>
+    reportProblem({ text: `บันทึกไม่สำเร็จ: ${card.CardName}`, deadlineID: card.DeadlineID! });
+
+  const hideNotice = () => {
+    keepFocus.current = true;
+    setNotice(null);
+  };
+
+  const takeBack = async ({ deadlineID, undo }: Notice) => {
+    hideNotice();
+    if (await UpdateDeadline(deadlineID, undo!)) reload();
+    else reportProblem({ text: "เลิกทำไม่สำเร็จ", deadlineID, undo });
+  };
 
   const goTo = (day: Dayjs) =>
     setParams(day.isSame(mondayOf(today), "day") ? {} : { week: day.format("YYYY-MM-DD") });
@@ -154,7 +234,7 @@ export default function Week() {
   return (
     <div className="week-page" lang="th">
       <MainNav />
-      <main>
+      <main className={notice ? "has-notice" : undefined}>
         <header className="week-header">
           <h1 ref={heading} tabIndex={-1} aria-live="polite">{title}</h1>
           <div className="week-actions">
@@ -173,7 +253,7 @@ export default function Week() {
           </div>
         )}
 
-        <WeekBoard cards={cards} monday={monday} today={today} />
+        <WeekBoard cards={cards} monday={monday} today={today} onOpen={openPanel} />
 
         {isCurrent && nothingAtAll && (
           <section className="week-start">
@@ -186,11 +266,11 @@ export default function Week() {
         {schedule && (
           <div className="week-side">
             {isCurrent && (
-              <SideList title="เลยกำหนด" cards={schedule.Overdue} total={schedule.OverdueTotal}>
-                {(card) => <span className="week-late-date">{fullDay(dayjs(card.EndDate))}</span>}
+              <SideList title="เลยกำหนด" cards={schedule.Overdue} total={schedule.OverdueTotal} onOpen={openPanel}>
+                {(card) => <LateCard card={card} save={save} onUnseenFailure={() => reportFailure(card)} />}
               </SideList>
             )}
-            <SideList title="ส่งหลังจากนี้" cards={schedule.Later} total={schedule.LaterTotal}>
+            <SideList title="ส่งหลังจากนี้" cards={schedule.Later} total={schedule.LaterTotal} onOpen={openPanel}>
               {(card) => <span className="week-side-date">{fullDay(dayjs(card.EndDate))}</span>}
             </SideList>
             {isCurrent && (
@@ -201,6 +281,27 @@ export default function Week() {
           </div>
         )}
       </main>
+      <div role="status" className="week-notice-area">
+        {notice && (
+          <div className="week-notice motion-rise">
+            <span>{notice.text}</span>
+            {notice.undo && (
+              <button type="button" className="week-button" onClick={() => takeBack(notice)}>เลิกทำ</button>
+            )}
+            <button type="button" className="week-button" onClick={hideNotice}>ปิด</button>
+          </div>
+        )}
+      </div>
+      {opened && (
+        <DeadlinePanel
+          card={opened}
+          today={today}
+          save={save}
+          // A panel that is already gone must not close the next one
+          onClose={() => setOpened((card) => (card?.DeadlineID === opened.DeadlineID ? null : card))}
+          onUnseenFailure={() => reportFailure(opened)}
+        />
+      )}
     </div>
   );
 }

@@ -65,6 +65,29 @@ export async function CreateDeadline(formData:any) {
 }
 
 
+export interface DeadlineChanges {
+  startDate?: string;
+  endDate?: string;
+  delivered?: boolean;
+  // Only with delivered: true, to give an earlier time back
+  deliveredAt?: string;
+}
+
+// Changes only the fields that are given.
+export async function UpdateDeadline(id: number, changes: DeadlineChanges): Promise<boolean> {
+  try {
+    const response = await apiFetch(`${apiUrl}/users/updateDeadline/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(changes),
+    });
+    return response.ok;
+  } catch (error) {
+    console.error("Error updating deadline:", error);
+    return false;
+  }
+}
+
 export async function DeleteDeadlineByID(DeadlineId: Number | undefined) {
   const requestOptions = {
     method: "DELETE",

@@ -6,6 +6,7 @@ export interface ScheduledCard {
   DeadlineName: string;
   StartDate: string | null;
   EndDate: string | null;
+  DeliveredAt: string | null;
   CardID: number;
   CardName: string;
   ListName: string;

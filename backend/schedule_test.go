@@ -18,7 +18,7 @@ type schedule struct {
 
 type scheduledCard struct {
 	DeadlineName, CardName, ListName, ProjectName string
-	EndDate                                       *time.Time
+	EndDate, DeliveredAt                          *time.Time
 	ProjectID                                     uint
 	Done                                          bool
 }
@@ -125,6 +125,19 @@ func TestScheduleHidesFinishedWorkFromTheSideLists(t *testing.T) {
 	g.Expect(got.OverdueTotal).To(Equal(7))
 	g.Expect(got.Undated).To(HaveLen(5))
 	g.Expect(got.UndatedTotal).To(Equal(7))
+}
+
+func TestListsWithoutANameAreUnfinished(t *testing.T) {
+	g := NewWithT(t)
+	w, list := newSchedule(t)
+	addCard(t, list, "late", monday.AddDate(0, 0, -3), monday.AddDate(0, 0, -2))
+	addCard(t, list, "undated")
+	entity.DB().Model(&entity.List{}).Where("id = ?", list).Update("list_name", nil)
+
+	got := w.schedule(t, w.owner)
+	g.Expect(names(got.Overdue)).To(Equal([]string{"late"}))
+	g.Expect(got.Overdue[0].Done).To(BeFalse())
+	g.Expect(names(got.Undated)).To(Equal([]string{"undated"}))
 }
 
 func TestScheduleOnlyShowsOwnActiveProjects(t *testing.T) {

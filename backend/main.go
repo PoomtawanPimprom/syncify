@@ -131,6 +131,7 @@ func setupRouter() *gin.Engine {
 	api.GET("/users/schedule", controller.GetSchedule)
 	api.GET("/users/projectGetDeadlineFromID/:projectId", access.Member(access.Project, "projectId"), controller.GetdeadlineFromProjectID)
 	api.POST("/users/createDeadlineFromCalendarID", access.CreateDeadline, controller.CreateDeadline)
+	api.PATCH("/users/updateDeadline/:DeadlineId", access.Member(access.Deadline, "DeadlineId"), controller.UpdateDeadline)
 	api.DELETE("/users/deleteDeadlineFromID/:DeadlineId", access.Member(access.Deadline, "DeadlineId"), controller.DeleteDeadline)
 
 	return r

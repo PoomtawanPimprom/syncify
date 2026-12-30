@@ -12,7 +12,7 @@ import { columnsIn, dayAndMonth, dayNames, daysOf, statusOf } from "./weekDays";
 import "./week.css";
 
 const projectColors = 6;
-const statusText = { done: "เสร็จแล้ว", late: "เลยกำหนด", today: "ส่งวันนี้", planned: "" };
+export const statusText = { done: "เสร็จแล้ว", late: "เลยกำหนด", today: "ส่งวันนี้", planned: "" };
 
 function useNarrowScreen() {
   const query = "(max-width: 719px)";
@@ -26,24 +26,15 @@ function useNarrowScreen() {
   return narrow;
 }
 
-export function BoardLink({ card, className, children, style }: {
-  card: ScheduledCard;
-  className?: string;
-  children: React.ReactNode;
-  style?: React.CSSProperties;
-}) {
-  return (
-    <Link to="/projectPage" state={{ projectID: card.ProjectID }} className={className} style={style}>
-      {children}
-    </Link>
-  );
+export function BoardLink({ card, children }: { card: ScheduledCard; children: React.ReactNode }) {
+  return <Link to="/projectPage" state={{ projectID: card.ProjectID }}>{children}</Link>;
 }
 
-function CardBlock({ card, today, endOfWeek, isExample, style }: {
+function CardBlock({ card, today, endOfWeek, onOpen, style }: {
   card: ScheduledCard;
   today: Dayjs;
   endOfWeek: Dayjs;
-  isExample?: boolean;
+  onOpen?: (card: ScheduledCard) => void;
   style?: React.CSSProperties;
 }) {
   const status = statusOf(card, today);
@@ -60,11 +51,15 @@ function CardBlock({ card, today, endOfWeek, isExample, style }: {
     <>
       <strong>{card.CardName}</strong>
       <span>{details.filter(Boolean).join(", ")}</span>
-      {statusText[status] && <span className="week-status">{statusText[status]}</span>}
+      {statusText[status] && <span className="week-status">{card.DeliveredAt ? "ส่งแล้ว" : statusText[status]}</span>}
     </>
   );
-  if (isExample) return <div className={className} style={style}>{content}</div>;
-  return <BoardLink card={card} style={style} className={`${className} motion-press`}>{content}</BoardLink>;
+  if (!onOpen) return <div className={className} style={style}>{content}</div>;
+  return (
+    <button type="button" className={`${className} motion-press`} style={style} onClick={() => onOpen(card)}>
+      {content}
+    </button>
+  );
 }
 
 function DayName({ day, today }: { day: Dayjs; today: Dayjs }) {
@@ -83,12 +78,12 @@ interface BoardProps {
   cards: ScheduledCard[];
   monday: Dayjs;
   today: Dayjs;
-  // Sample work on the landing page, which has no board to open
-  isExample?: boolean;
+  // Left out on the landing page, where the work is only an example
+  onOpen?: (card: ScheduledCard) => void;
 }
 
 // Wide screens: one bar per deadline, from its start to its due day.
-function WeekGrid({ cards, monday, today, isExample }: BoardProps) {
+function WeekGrid({ cards, monday, today, onOpen }: BoardProps) {
   const days = daysOf(monday);
   const endOfWeek = monday.add(7, "day");
   const todayColumn = days.findIndex((day) => day.isSame(today, "day"));
@@ -111,7 +106,7 @@ function WeekGrid({ cards, monday, today, isExample }: BoardProps) {
                 card={card}
                 today={today}
                 endOfWeek={endOfWeek}
-                isExample={isExample}
+                onOpen={onOpen}
                 style={{ gridColumn: `${first + 1} / ${last + 2}`, ...stagger(index) }}
               />
             );
@@ -123,7 +118,7 @@ function WeekGrid({ cards, monday, today, isExample }: BoardProps) {
 }
 
 // Narrow screens: one row per day, with the work due that day.
-function DayList({ cards, monday, today, isExample }: BoardProps) {
+function DayList({ cards, monday, today, onOpen }: BoardProps) {
   const days = daysOf(monday);
   const endOfWeek = monday.add(7, "day");
   return (
@@ -138,7 +133,7 @@ function DayList({ cards, monday, today, isExample }: BoardProps) {
             {cards
               .filter((card) => dayjs(card.EndDate).isSame(day, "day"))
               .map((card) => (
-                <CardBlock key={card.DeadlineID} card={card} today={today} endOfWeek={endOfWeek} isExample={isExample} style={stagger(index)} />
+                <CardBlock key={card.DeadlineID} card={card} today={today} endOfWeek={endOfWeek} onOpen={onOpen} style={stagger(index)} />
               ))}
           </span>
         </li>
