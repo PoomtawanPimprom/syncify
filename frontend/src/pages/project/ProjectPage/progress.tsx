@@ -34,7 +34,7 @@ function Progress() {
           <p className='text-blue-500'>All Cards: {data.AllCards}</p>
           <p className='text-white'>Progress: {data.Progress}%</p>
           <div className='mt-2 h-2 rounded-full bg-[#384148] overflow-hidden'>
-            <div className='motion-grow h-full rounded-full bg-cyan-500' style={{ transform: `scaleX(${data.Progress / 100})` }} />
+            <div className='motion-grow h-full rounded-full bg-cyan-500' style={{ transform: `scaleX(${(data.Progress || 0) / 100})` }} />
           </div>
         </div>
       ) : (

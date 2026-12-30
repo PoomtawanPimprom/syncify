@@ -223,7 +223,7 @@ function Payment() {
               <div className="content-in_content_payment space-x-8 ">
                 {tier.map((item) => (
                   <div
-                    className="motion-lift Card-info drop-shadow-lg p-4"
+                    className="Card-info drop-shadow-lg p-4"
                     key={item.ID}
                     style={{ minWidth: "196px" }}
                   >

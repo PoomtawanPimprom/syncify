@@ -89,7 +89,7 @@ function List() {
                 list.Cards.map((card) => (
                   <li
                     key={card.ID}
-                    className="motion-lift CardBox flex flex-col m-2 p-2 bg-slate-400 rounded-md relative"
+                    className="CardBox flex flex-col m-2 p-2 bg-slate-400 rounded-md relative"
                   >
                     <button
                       onClick={() => handleCardMenuClick(card.ID || 0)}
