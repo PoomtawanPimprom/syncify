@@ -135,6 +135,39 @@ test("a saved due day cannot be saved again, even when the list fails to reload"
   expect(screen.queryByRole("button", { name: /วันส่ง/ })).toBeNull();
 });
 
+test("saving while the week changes does not bring the old week back", async () => {
+  schedule = { ...empty, Undated: [card({ DeadlineID: null, CardID: 5, CardName: "Text" })], UndatedTotal: 1 };
+  await open();
+  fireEvent.click(screen.getByRole("button", { name: "ใส่วันส่งให้ Text" }));
+  let finishSaving = () => {};
+  const respond = global.fetch;
+  global.fetch = jest.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.method === "POST") await new Promise<void>((resolve) => { finishSaving = resolve; });
+    return respond(url, init);
+  });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "บันทึกวันส่ง" })); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "สัปดาห์หน้า" })); });
+  await act(async () => { finishSaving(); });
+
+  expect(scheduleRequests()).toHaveLength(3);
+  expect(new URL(scheduleRequests()[2].url).searchParams.get("from")).toBe(monday.add(7, "day").toISOString());
+});
+
+test("a due day that could not be saved can be tried again", async () => {
+  schedule = { ...empty, Undated: [card({ DeadlineID: null, CardID: 5, CardName: "Text" })], UndatedTotal: 1 };
+  await open();
+  fireEvent.click(screen.getByRole("button", { name: "ใส่วันส่งให้ Text" }));
+  const respond = global.fetch;
+  global.fetch = jest.fn(async () => ({ status: 500, ok: false, json: async () => ({}) } as Response));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "บันทึกวันส่ง" })); });
+  expect(screen.getByRole("alert")).toHaveTextContent("บันทึกไม่สำเร็จ");
+  expect(screen.getByLabelText("วันส่งของ Text")).toHaveFocus();
+  global.fetch = respond;
+  schedule = empty;
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "บันทึกวันส่ง" })); });
+  expect(screen.queryByText("Text")).toBeNull();
+});
+
 test("cancelling the form gives the focus back to its button", async () => {
   schedule = { ...empty, Undated: [card({ DeadlineID: null, CardID: 5, CardName: "Text" })], UndatedTotal: 1 };
   await open();
