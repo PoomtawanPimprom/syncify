@@ -350,7 +350,8 @@ test("taking back can fail and be repeated", async () => {
   await click("ส่งแล้ว");
   updatesWork = false;
   await click("เลิกทำ");
-  expect(screen.getByText("เลิกทำไม่สำเร็จ")).toBeInTheDocument();
+  expect(screen.getByText("เลิกทำไม่สำเร็จ: Alpha")).toBeInTheDocument();
+  expect(screen.getByText("ส่งแล้ว: Alpha")).toBeInTheDocument();
   updatesWork = true;
   await click("เลิกทำ");
   expect(updates().map(([, body]) => body.delivered)).toEqual([true, false, false]);
@@ -375,11 +376,45 @@ test("a failed undo leaves the way back of a newer change", async () => {
   global.fetch = slow;
   updatesWork = false;
   await finishUndo();
-  expect(screen.getByText("เลิกทำไม่สำเร็จ (ส่งแล้ว: Beta)")).toBeInTheDocument();
+  expect(screen.getByText("เลิกทำไม่สำเร็จ: Alpha")).toBeInTheDocument();
+  expect(screen.getByText("ส่งแล้ว: Beta")).toBeInTheDocument();
   await click("เลิกทำ");
   updatesWork = true;
   await finishUndo();
   expect(updates().pop()).toEqual(["2", { delivered: false }]);
+});
+
+test("late failures are listed once each, until the card is saved", async () => {
+  schedule = twoCards;
+  await open();
+  await click(/^Beta/);
+  await click("ส่งแล้ว");
+  updatesWork = false;
+  // The notice has a button with the same name
+  const closePanel = async () => {
+    await act(async () => { fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "ปิด" })); });
+  };
+  const respond = global.fetch;
+  for (const name of [/^Alpha/, /^Beta/, /^Alpha/]) {
+    global.fetch = respond;
+    const finish = slowUpdates();
+    await click(name);
+    await click("ส่งแล้ว");
+    await closePanel();
+    await finish();
+  }
+  expect(screen.getByText("บันทึกไม่สำเร็จ: Alpha, บันทึกไม่สำเร็จ: Beta")).toBeInTheDocument();
+  expect(screen.getByText("ส่งแล้ว: Beta")).toBeInTheDocument();
+
+  global.fetch = respond;
+  updatesWork = true;
+  await click(/^Alpha/);
+  await click("ส่งแล้ว");
+  expect(screen.getByText("บันทึกไม่สำเร็จ: Beta")).toBeInTheDocument();
+  expect(screen.getByText("ส่งแล้ว: Alpha")).toBeInTheDocument();
+  await click("ปิด");
+  expect(screen.queryByText(/สำเร็จ/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "ปิด" })).toBeNull();
 });
 
 test("a card that drops out of the short lists keeps its panel and typed date", async () => {

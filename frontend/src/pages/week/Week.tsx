@@ -123,11 +123,18 @@ function SideList({ title, cards, total, onOpen, children }: {
   );
 }
 
+// The last change
 interface Notice {
   text: string;
-  deadlineID: number;
-  // Missing when there is nothing to take back
+  card: ScheduledCard;
+  // Missing when it cannot be taken back
   undo?: DeadlineChanges;
+}
+
+// A change that failed after its panel or button was gone
+interface Problem {
+  text: string;
+  deadlineID: ScheduledCard["DeadlineID"];
 }
 
 // The newest data of a deadline. The lists are cut after a few cards, so one
@@ -141,6 +148,8 @@ export default function Week() {
   const [failed, setFailed] = useState(false);
   const [opened, setOpened] = useState<ScheduledCard | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  // At most one for each deadline, the newest first
+  const [problems, setProblems] = useState<Problem[]>([]);
   const request = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const keepFocus = useRef(false);
@@ -183,38 +192,48 @@ export default function Week() {
     if (!keepFocus.current || document.activeElement !== document.body) return;
     keepFocus.current = false;
     heading.current?.focus({ preventScroll: true });
-  }, [schedule, failed, notice, opened]);
+  }, [schedule, failed, notice, problems, opened]);
 
   const openPanel = (card: ScheduledCard) => {
     keepFocus.current = true;
     setOpened(card);
   };
 
+  const clearProblem = ({ DeadlineID }: ScheduledCard) =>
+    setProblems((shown) => shown.filter(({ deadlineID }) => deadlineID !== DeadlineID));
+  const reportProblem = (card: ScheduledCard, what: string) => {
+    clearProblem(card);
+    setProblems((shown) => [{ text: `${what}: ${card.CardName}`, deadlineID: card.DeadlineID }, ...shown]);
+  };
+  const reportFailure = (card: ScheduledCard) => reportProblem(card, "บันทึกไม่สำเร็จ");
+
   const save: SaveChange = async (card, changes, undo, text) => {
-    const deadlineID = card.DeadlineID!;
-    const saved = await UpdateDeadline(deadlineID, changes);
+    const saved = await UpdateDeadline(card.DeadlineID!, changes);
     if (saved) {
-      setNotice({ text, deadlineID, undo });
+      setNotice({ text, card, undo });
+      clearProblem(card);
       reload();
     }
     return saved;
   };
 
-  // Joins a notice that still offers a way back, instead of replacing it
-  const reportProblem = (problem: Notice) =>
-    setNotice((shown) => (shown?.undo ? { ...shown, text: `${problem.text} (${shown.text})` } : problem));
-  const reportFailure = (card: ScheduledCard) =>
-    reportProblem({ text: `บันทึกไม่สำเร็จ: ${card.CardName}`, deadlineID: card.DeadlineID! });
-
   const hideNotice = () => {
     keepFocus.current = true;
     setNotice(null);
+    setProblems([]);
   };
 
-  const takeBack = async ({ deadlineID, undo }: Notice) => {
-    hideNotice();
-    if (await UpdateDeadline(deadlineID, undo!)) reload();
-    else reportProblem({ text: "เลิกทำไม่สำเร็จ", deadlineID, undo });
+  const takeBack = async (taken: Notice) => {
+    keepFocus.current = true;
+    setNotice(null);
+    clearProblem(taken.card);
+    if (await UpdateDeadline(taken.card.DeadlineID!, taken.undo!)) {
+      reload();
+      return;
+    }
+    reportProblem(taken.card, "เลิกทำไม่สำเร็จ");
+    // Can be tried again, unless another change was saved meanwhile
+    setNotice((newer) => newer ?? taken);
   };
 
   const goTo = (day: Dayjs) =>
@@ -223,6 +242,7 @@ export default function Week() {
   const endOfWeek = monday.add(7, "day");
   const period = `${dayAndMonth(monday)} ถึง ${dayAndMonth(monday.add(6, "day"))}`;
   const cards = schedule?.Deadlines ?? [];
+  const hasNotice = notice !== null || problems.length > 0;
   const nothingAtAll =
     schedule !== null &&
     schedule.Deadlines.length + schedule.LaterTotal + schedule.OverdueTotal + schedule.UndatedTotal === 0;
@@ -234,7 +254,7 @@ export default function Week() {
   return (
     <div className="week-page" lang="th">
       <MainNav />
-      <main className={notice ? "has-notice" : undefined}>
+      <main className={hasNotice ? "has-notice" : undefined}>
         <header className="week-header">
           <h1 ref={heading} tabIndex={-1} aria-live="polite">{title}</h1>
           <div className="week-actions">
@@ -282,10 +302,13 @@ export default function Week() {
         )}
       </main>
       <div role="status" className="week-notice-area">
-        {notice && (
+        {hasNotice && (
           <div className="week-notice motion-rise">
-            <span>{notice.text}</span>
-            {notice.undo && (
+            <div className="week-notice-text">
+              {problems.length > 0 && <p>{problems.map(({ text }) => text).join(", ")}</p>}
+              {notice && <p>{notice.text}</p>}
+            </div>
+            {notice?.undo && (
               <button type="button" className="week-button" onClick={() => takeBack(notice)}>เลิกทำ</button>
             )}
             <button type="button" className="week-button" onClick={hideNotice}>ปิด</button>

@@ -66,10 +66,15 @@ function MyCalendar(props: MyCalendarProps) {
         <ul className="">
           {deadlinesOnDate.map((deadline) => (
             <li
-              className="text-white bg-gradient-to-b from-amber-700 to-amber-500 rounded my-1 hover:from-amber-800 hover:to-amber-800"
+              className={`rounded my-1 ${
+                deadline.DeliveredAt
+                  ? "text-gray-700 bg-gray-200 hover:bg-gray-300"
+                  : "text-white bg-gradient-to-b from-amber-700 to-amber-500 hover:from-amber-800 hover:to-amber-800"
+              }`}
               key={deadline.ID}
             >
               {String(deadline.DeadlineName)}
+              {deadline.DeliveredAt && <span lang="th" className="block text-xs font-bold">ส่งแล้ว</span>}
             </li>
           ))}
         </ul>

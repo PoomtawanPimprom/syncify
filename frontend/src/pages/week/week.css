@@ -202,9 +202,8 @@ button.week-card:hover strong { text-decoration: underline; text-underline-offse
 }
 .week-notice {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 12px;
   max-width: 640px;
   padding: 10px 12px 10px 20px;
   border-radius: 14px;
@@ -213,14 +212,14 @@ button.week-card:hover strong { text-decoration: underline; text-underline-offse
   overflow-wrap: anywhere;
   pointer-events: auto;
 }
-.week-notice span {
+.week-notice-text { min-width: 0; }
+.week-notice-text p {
   display: -webkit-box;
-  flex: 1 1 120px;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
-.week-notice .week-button { padding: 0 16px; border-color: #8b90a0; background: transparent; color: #ffffff; }
+.week-notice .week-button { flex: none; padding: 0 16px; border-color: #8b90a0; background: transparent; color: #ffffff; }
 .week-notice .week-button:focus-visible { outline-color: #ffffff; }
 
 @media (max-width: 719px) {
