@@ -5,7 +5,7 @@
   padding: 14px 40px;
 }
 .home-brand { margin-right: auto; color: inherit; padding: 6px 0; font-size: 21px; font-weight: 800; }
-.home-login { padding: 10px 0; color: inherit; font-weight: 600; white-space: nowrap; }
+.home-login { padding: 11px 0; color: inherit; font-weight: 600; white-space: nowrap; }
 .home-login:hover { color: #1546c0; }
 
 .home-page h1 {
@@ -16,16 +16,18 @@
 }
 .home-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; margin-top: 14px; }
 .home-offer p { max-width: 34em; font-size: 19px; line-height: 1.6; }
+/* Browsers break this loanword in the middle */
+.home-word { white-space: nowrap; }
 .week-button.is-large { min-height: 52px; padding: 0 30px; border-radius: 26px; font-size: 17px; }
 .home-note { margin-top: 10px; }
 
 @media (max-width: 719px) {
-  .home-header { padding: 10px 20px; }
+  .home-header { gap: 6px 14px; padding: 10px 20px; }
   .home-offer p { font-size: 17px; }
 }
 
 /* The example has to be seen whole, also on tablets */
-@media (max-width: 899px) {
+@media (max-width: 919px) {
   .home-page .week-grid { min-width: 0; }
-  .home-page .week-grid .week-card { padding: 10px; overflow-wrap: anywhere; }
+  .home-page .week-grid .week-card { padding: 10px; }
 }

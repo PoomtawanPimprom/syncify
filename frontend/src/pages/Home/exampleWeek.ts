@@ -11,7 +11,7 @@ export function exampleWeek(today: Dayjs): ScheduledCard[] {
     CardName,
     ListName,
     ProjectName: project,
-    ProjectID: project === "Website Relaunch" ? 1 : 2,
+    ProjectID: project === "เว็บใหม่" ? 1 : 2,
     DeadlineName: CardName,
     DeadlineID: start * 100 + end,
     CardID: start * 100 + end,
@@ -21,9 +21,9 @@ export function exampleWeek(today: Dayjs): ScheduledCard[] {
   });
 
   const cards = [
-    card("แบบฟอร์มติดต่อทีมขาย", "Website Relaunch", "รอตรวจ", now - 1, now),
-    card("ย้ายบทความจากเว็บเดิม", "Website Relaunch", "กำลังทำ", now - 1, now + 2),
-    card("ออกแบบหน้าชำระเงิน", "Website Relaunch", "กำลังทำ", now - 1, now + 10),
+    card("แบบฟอร์มติดต่อทีมขาย", "เว็บใหม่", "รอตรวจ", now - 1, now),
+    card("ย้ายบทความจากเว็บเดิม", "เว็บใหม่", "กำลังทำ", now - 1, now + 2),
+    card("ออกแบบหน้าชำระเงิน", "เว็บใหม่", "กำลังทำ", now - 1, now + 10),
     card("ส่งอีเมลอวยพรลูกค้า", "แคมเปญปีใหม่", "รอทำ", Math.min(6, now + 1), Math.min(6, now + 1) + 1),
   ];
   if (now > 1) cards.unshift(card("ทำรายชื่อลูกค้า", "แคมเปญปีใหม่", "Done", 0, now - 2));

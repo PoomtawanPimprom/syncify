@@ -20,7 +20,7 @@ function Home() {
         <section className="home-hero">
           <h1 className="motion-rise">เห็นงานที่ทั้งทีมต้องส่งในสัปดาห์นี้</h1>
           <div className="home-offer motion-rise" style={stagger(1)}>
-            <p>ใส่กำหนดส่งให้การ์ด แล้วงานของทุกโปรเจกต์จะขึ้นบนสัปดาห์เดียวกัน</p>
+            <p>ใส่กำหนดส่งให้การ์ด แล้วงานของทุก<span className="home-word">โปรเจกต์</span>จะขึ้นบนสัปดาห์เดียวกัน</p>
             <Link to="/register" className="week-button is-dark is-large motion-press">สมัครใช้ฟรี</Link>
           </div>
         </section>

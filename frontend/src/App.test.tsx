@@ -83,6 +83,7 @@ test("the landing page is public", async () => {
   screen.getAllByRole("link", { name: "สมัครใช้ฟรี" }).forEach((link) => expect(link).toHaveAttribute("href", "/register"));
   expect(screen.getByRole("link", { name: "เข้าสู่ระบบ" })).toHaveAttribute("href", "/login");
   // The example is a picture of the product: nothing to open, nothing to load
+  expect(screen.getByText("ส่งวันนี้")).toBeInTheDocument();
   expect(screen.getAllByRole("link")).toHaveLength(4);
   expect(global.fetch).not.toHaveBeenCalled();
 });
