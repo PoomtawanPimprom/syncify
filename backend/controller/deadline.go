@@ -89,15 +89,25 @@ func CreateDeadline(c *gin.Context) {
 // UpdateDeadline moves a deadline or marks it as delivered. Fields that are
 // left out stay as they are.
 //
-// PATCH /users/updateDeadline/:DeadlineId {startDate, endDate, delivered}
+// PATCH /users/updateDeadline/:DeadlineId {startDate, endDate, delivered, deliveredAt}
+//
+// deliveredAt is optional and only goes with delivered: true. Without it, work
+// is delivered now, or stays delivered at the time that is already stored.
 func UpdateDeadline(c *gin.Context) {
 	var body struct {
-		StartDate *time.Time
-		EndDate   *time.Time
-		Delivered *bool
+		StartDate   *time.Time
+		EndDate     *time.Time
+		Delivered   *bool
+		DeliveredAt *time.Time
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	delivered := body.Delivered != nil && *body.Delivered
+	if body.DeliveredAt != nil && (!delivered || body.DeliveredAt.After(time.Now())) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "deliveredAt needs delivered: true and must not be in the future"})
 		return
 	}
 
@@ -122,12 +132,12 @@ func UpdateDeadline(c *gin.Context) {
 		}
 		changes["start_date"], changes["end_date"] = start, end
 	}
-	if body.Delivered != nil && *body.Delivered != (deadline.DeliveredAt != nil) {
-		// Saying it twice keeps the first time
+	if body.DeliveredAt != nil {
+		changes["delivered_at"] = *body.DeliveredAt
+	} else if delivered && deadline.DeliveredAt == nil {
+		changes["delivered_at"] = time.Now()
+	} else if body.Delivered != nil && !delivered {
 		changes["delivered_at"] = nil
-		if *body.Delivered {
-			changes["delivered_at"] = time.Now()
-		}
 	}
 	if len(changes) > 0 {
 		if err := entity.DB().Model(&deadline).Updates(changes).Error; err != nil {

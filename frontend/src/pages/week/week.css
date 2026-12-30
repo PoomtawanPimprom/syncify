@@ -50,7 +50,7 @@
 .week-button.is-soft:hover { border-color: #1546c0; }
 .week-button.is-dark { border-color: #111318; background: #111318; color: #ffffff; }
 .week-button.is-dark:hover { border-color: #1546c0; background: #1546c0; }
-.week-button:disabled { opacity: 0.6; }
+.week-button:is(:disabled, [aria-disabled="true"]) { opacity: 0.6; }
 
 .week-failed {
   display: flex;
@@ -147,7 +147,7 @@ button.week-card:hover strong { text-decoration: underline; text-underline-offse
   min-height: 60px;
 }
 .week-side-name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-.week-side-name :is(a, button) { text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.week-side-name :is(a, button) { padding: 3px 0; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .week-side-name :is(a, button):hover { color: #1546c0; }
 .week-side-date { white-space: nowrap; }
 .week-side-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
@@ -213,7 +213,13 @@ button.week-card:hover strong { text-decoration: underline; text-underline-offse
   overflow-wrap: anywhere;
   pointer-events: auto;
 }
-.week-notice span { flex: 1 1 120px; }
+.week-notice span {
+  display: -webkit-box;
+  flex: 1 1 120px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
 .week-notice .week-button { padding: 0 16px; border-color: #8b90a0; background: transparent; color: #ffffff; }
 .week-notice .week-button:focus-visible { outline-color: #ffffff; }
 

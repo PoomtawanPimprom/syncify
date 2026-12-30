@@ -43,6 +43,7 @@ test("moving a due day keeps the time, and the start unless it would come later"
     changes: { startDate: earlier, endDate: earlier },
     undo: { startDate: late.StartDate, endDate: late.EndDate },
   });
+  expect(moveDueDay(card(22, 20), "2027-01-05").undo).toBeUndefined();
 });
 
 test("status of a deadline", () => {

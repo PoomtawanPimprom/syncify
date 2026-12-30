@@ -5,9 +5,9 @@ import dayjs, { Dayjs } from "dayjs";
 import MainNav from "../../etc/Navbar/mainNav/MainNav";
 import { CreateDeadline, DeadlineChanges, UpdateDeadline } from "../../services/http/deadline/deadline";
 import { GetSchedule, Schedule, ScheduledCard } from "../../services/http/schedule/schedule";
-import DeadlinePanel, { deliver, SaveChange } from "./DeadlinePanel";
+import DeadlinePanel, { deliver, SaveChange, useSaving } from "./DeadlinePanel";
 import WeekBoard, { BoardLink } from "./WeekBoard";
-import { dayAndMonth, fullDay, headline, mondayOf, weekFromParam } from "./weekDays";
+import { dayAndMonth, fullDay, headline, lastDueDay, mondayOf, weekFromParam } from "./weekDays";
 
 // Gives a card a due day without leaving the page. The day ends at 23:59.
 function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs; onSaved: () => void }) {
@@ -55,6 +55,7 @@ function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs
         required
         autoFocus
         min={today.format("YYYY-MM-DD")}
+        max={lastDueDay(today)}
         defaultValue={today.format("YYYY-MM-DD")}
         aria-label={`วันส่งของ ${card.CardName}`}
       />
@@ -69,8 +70,12 @@ function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs
 
 // Overdue work is mostly work that was delivered but never marked, so that
 // takes one click here.
-function LateCard({ card, save }: { card: ScheduledCard; save: SaveChange }) {
-  const [state, setState] = useState<"" | "saving" | "failed">("");
+function LateCard({ card, save, onUnseenFailure }: {
+  card: ScheduledCard;
+  save: SaveChange;
+  onUnseenFailure: () => void;
+}) {
+  const { state, run } = useSaving(onUnseenFailure);
   return (
     <span className="week-side-actions">
       <span className="week-late-date">{fullDay(dayjs(card.EndDate))}</span>
@@ -78,11 +83,8 @@ function LateCard({ card, save }: { card: ScheduledCard; save: SaveChange }) {
         type="button"
         className="week-button is-soft"
         aria-label={`ส่งแล้ว ${card.CardName}`}
-        disabled={state === "saving"}
-        onClick={async () => {
-          setState("saving");
-          setState((await deliver(card, save)) ? "" : "failed");
-        }}
+        aria-disabled={state === "saving"}
+        onClick={() => run(() => deliver(card, save))}
       >
         ส่งแล้ว
       </button>
@@ -124,14 +126,21 @@ function SideList({ title, cards, total, onOpen, children }: {
 interface Notice {
   text: string;
   deadlineID: number;
-  undo: DeadlineChanges;
+  // Missing when there is nothing to take back
+  undo?: DeadlineChanges;
 }
+
+const findCard = (schedule: Schedule | null, deadlineID: number | null) =>
+  schedule && deadlineID !== null
+    ? [...schedule.Deadlines, ...schedule.Later, ...schedule.Overdue].find((card) => card.DeadlineID === deadlineID)
+    : undefined;
 
 export default function Week() {
   const [params, setParams] = useSearchParams();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [failed, setFailed] = useState(false);
-  const [opened, setOpened] = useState<ScheduledCard | null>(null);
+  // The deadline in the panel; its card comes from the newest data
+  const [openedID, setOpenedID] = useState<number | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const request = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -149,7 +158,9 @@ export default function Week() {
     setFailed(false);
     try {
       const result = await GetSchedule(from.toDate(), from.add(7, "day").toDate());
-      if (id === request.current) setSchedule(result);
+      if (id !== request.current) return;
+      setSchedule(result);
+      setOpenedID((openID) => (findCard(result, openID) ? openID : null));
     } catch {
       if (id === request.current) setFailed(true);
     }
@@ -158,11 +169,11 @@ export default function Week() {
   useEffect(() => {
     latestLoad.current = load;
     setSchedule(null);
-    setOpened(null);
+    setOpenedID(null);
     load();
   }, [load]);
 
-  // Reloading removes the button that was used, which would send keyboard
+  // Many actions remove the button that was used, which would send keyboard
   // users back to the top of the document
   const reload = () => {
     keepFocus.current = true;
@@ -173,7 +184,12 @@ export default function Week() {
     if (!keepFocus.current || document.activeElement !== document.body) return;
     keepFocus.current = false;
     heading.current?.focus();
-  }, [schedule, failed]);
+  }, [schedule, failed, notice, openedID]);
+
+  const openPanel = (card: ScheduledCard) => {
+    keepFocus.current = true;
+    setOpenedID(card.DeadlineID);
+  };
 
   const save: SaveChange = async (card, changes, undo, text) => {
     const deadlineID = card.DeadlineID!;
@@ -185,16 +201,28 @@ export default function Week() {
     return saved;
   };
 
-  const takeBack = async ({ deadlineID, undo }: Notice) => {
+  const reportFailure = (card: ScheduledCard) =>
+    setNotice({ text: `บันทึกไม่สำเร็จ: ${card.CardName}`, deadlineID: card.DeadlineID! });
+
+  const hideNotice = () => {
+    keepFocus.current = true;
     setNotice(null);
-    if (await UpdateDeadline(deadlineID, undo)) reload();
-    else setNotice({ text: "เลิกทำไม่สำเร็จ ลองอีกครั้ง", deadlineID, undo });
+  };
+
+  const takeBack = async ({ deadlineID, undo }: Notice) => {
+    hideNotice();
+    if (await UpdateDeadline(deadlineID, undo!)) reload();
+    // Another change can have been saved meanwhile, and keeps its own way back
+    else setNotice((newer) => newer
+      ? { ...newer, text: `เลิกทำครั้งก่อนไม่สำเร็จ, ${newer.text}` }
+      : { text: "เลิกทำไม่สำเร็จ ลองอีกครั้ง", deadlineID, undo });
   };
 
   const goTo = (day: Dayjs) =>
     setParams(day.isSame(mondayOf(today), "day") ? {} : { week: day.format("YYYY-MM-DD") });
 
   const endOfWeek = monday.add(7, "day");
+  const opened = findCard(schedule, openedID);
   const period = `${dayAndMonth(monday)} ถึง ${dayAndMonth(monday.add(6, "day"))}`;
   const cards = schedule?.Deadlines ?? [];
   const nothingAtAll =
@@ -227,7 +255,7 @@ export default function Week() {
           </div>
         )}
 
-        <WeekBoard cards={cards} monday={monday} today={today} onOpen={setOpened} />
+        <WeekBoard cards={cards} monday={monday} today={today} onOpen={openPanel} />
 
         {isCurrent && nothingAtAll && (
           <section className="week-start">
@@ -240,11 +268,11 @@ export default function Week() {
         {schedule && (
           <div className="week-side">
             {isCurrent && (
-              <SideList title="เลยกำหนด" cards={schedule.Overdue} total={schedule.OverdueTotal} onOpen={setOpened}>
-                {(card) => <LateCard card={card} save={save} />}
+              <SideList title="เลยกำหนด" cards={schedule.Overdue} total={schedule.OverdueTotal} onOpen={openPanel}>
+                {(card) => <LateCard card={card} save={save} onUnseenFailure={() => reportFailure(card)} />}
               </SideList>
             )}
-            <SideList title="ส่งหลังจากนี้" cards={schedule.Later} total={schedule.LaterTotal} onOpen={setOpened}>
+            <SideList title="ส่งหลังจากนี้" cards={schedule.Later} total={schedule.LaterTotal} onOpen={openPanel}>
               {(card) => <span className="week-side-date">{fullDay(dayjs(card.EndDate))}</span>}
             </SideList>
             {isCurrent && (
@@ -259,13 +287,22 @@ export default function Week() {
         {notice && (
           <div className="week-notice motion-rise">
             <span>{notice.text}</span>
-            <button type="button" className="week-button" onClick={() => takeBack(notice)}>เลิกทำ</button>
-            <button type="button" className="week-button" onClick={() => setNotice(null)}>ปิด</button>
+            {notice.undo && (
+              <button type="button" className="week-button" onClick={() => takeBack(notice)}>เลิกทำ</button>
+            )}
+            <button type="button" className="week-button" onClick={hideNotice}>ปิด</button>
           </div>
         )}
       </div>
       {opened && (
-        <DeadlinePanel card={opened} today={today} save={save} onClose={() => setOpened(null)} />
+        <DeadlinePanel
+          card={opened}
+          today={today}
+          save={save}
+          // A panel that is already gone must not close the next one
+          onClose={() => setOpenedID((openID) => (openID === opened.DeadlineID ? null : openID))}
+          onUnseenFailure={() => reportFailure(opened)}
+        />
       )}
     </div>
   );

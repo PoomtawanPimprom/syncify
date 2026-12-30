@@ -35,9 +35,13 @@ export function columnsIn(card: ScheduledCard, monday: Dayjs): [number, number] 
   return [Math.min(column(card.StartDate), last), last];
 }
 
+// The last day a date field accepts. It catches years typed in the Buddhist era.
+export const lastDueDay = (today: Dayjs) => today.add(10, "year").format("YYYY-MM-DD");
+
 // Moves a deadline to another day at the same time of day, and back. The start
-// only moves when it would come after the end.
-export function moveDueDay(card: ScheduledCard, dueDay: string): { changes: DeadlineChanges; undo: DeadlineChanges } {
+// only moves when it would come after the end. Old deadlines that end before
+// they start cannot be put back, because the server no longer accepts them.
+export function moveDueDay(card: ScheduledCard, dueDay: string): { changes: DeadlineChanges; undo?: DeadlineChanges } {
   const old = dayjs(card.EndDate);
   const end = dayjs(dueDay).hour(old.hour()).minute(old.minute()).second(old.second());
   const changes: DeadlineChanges = { endDate: end.toISOString() };
@@ -46,7 +50,7 @@ export function moveDueDay(card: ScheduledCard, dueDay: string): { changes: Dead
     changes.startDate = changes.endDate;
     undo.startDate = card.StartDate!;
   }
-  return { changes, undo };
+  return dayjs(card.EndDate).isBefore(card.StartDate) ? { changes } : { changes, undo };
 }
 
 export type Status = "done" | "late" | "today" | "planned";

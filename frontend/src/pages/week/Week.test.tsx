@@ -255,4 +255,122 @@ test("delivered work can be reopened, work in the Done list can not", async () =
   await click(/^Sent.*ส่งแล้ว/);
   await click("เปลี่ยนเป็นยังไม่ส่ง");
   expect(updates()).toEqual([["1", { delivered: false }]]);
+  // The original time comes back, not the time of the click
+  await click("เลิกทำ");
+  expect(updates()[1]).toEqual(["1", { delivered: true, deliveredAt: now.toISOString() }]);
+});
+
+const twoCards = {
+  ...empty,
+  Deadlines: [card({ DeadlineID: 1, CardName: "Alpha" }), card({ DeadlineID: 2, CardID: 2, CardName: "Beta" })],
+};
+const dueDay = () => screen.getByLabelText("กำหนดส่ง") as HTMLInputElement;
+const typeDay = (value: string) => fireEvent.change(dueDay(), { target: { value } });
+
+// Holds back updates until the returned function lets them go on.
+const slowUpdates = () => {
+  let finish = () => {};
+  const respond = global.fetch;
+  global.fetch = jest.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (init?.method === "PATCH") await new Promise<void>((resolve) => { finish = resolve; });
+    return respond(url, init);
+  });
+  return () => act(async () => { finish(); });
+};
+
+test("only a full click on the backdrop closes the panel", async () => {
+  schedule = twoCards;
+  await open();
+  await click(/^Alpha/);
+  const panel = screen.getByRole("dialog");
+  const title = screen.getByRole("heading", { name: "Alpha" });
+  const drag = (from: Element, to: Element) => {
+    fireEvent.mouseDown(from);
+    fireEvent.mouseUp(to);
+    // Browsers send the click to the element that contains both
+    fireEvent.click(from === to ? from : panel);
+  };
+  drag(title, panel);
+  drag(panel, title);
+  drag(title, title);
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  drag(panel, panel);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("the panel is gone after Escape and after changing the week", async () => {
+  schedule = twoCards;
+  await open();
+  await click(/^Alpha/);
+  // What the browser does on Escape
+  act(() => { (screen.getByRole("dialog") as HTMLDialogElement).close(); });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  await click(/^Alpha/);
+  await click("สัปดาห์หน้า");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("a slow save does not close the panel of another card", async () => {
+  schedule = twoCards;
+  await open();
+  const finish = slowUpdates();
+  await click(/^Alpha/);
+  await click("ส่งแล้ว");
+  await click("ปิด");
+  await click(/^Beta/);
+  typeDay("2027-05-06");
+  await finish();
+  expect(screen.getByRole("dialog", { name: "Beta" })).toBeInTheDocument();
+  expect(dueDay()).toHaveValue("2027-05-06");
+  expect(screen.getByText("ส่งแล้ว: Alpha")).toBeInTheDocument();
+});
+
+test("a save that fails after the panel was closed is reported on the page", async () => {
+  schedule = twoCards;
+  updatesWork = false;
+  await open();
+  const finish = slowUpdates();
+  await click(/^Alpha/);
+  await click("ส่งแล้ว");
+  await click("ส่งแล้ว");
+  await click("ปิด");
+  await finish();
+  expect(updates()).toHaveLength(1);
+  expect(screen.getByText("บันทึกไม่สำเร็จ: Alpha")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "เลิกทำ" })).toBeNull();
+  await click("ปิด");
+  expect(screen.queryByText("บันทึกไม่สำเร็จ: Alpha")).toBeNull();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
+});
+
+test("taking back can fail and be repeated", async () => {
+  schedule = twoCards;
+  await open();
+  await click(/^Alpha/);
+  await click("ส่งแล้ว");
+  updatesWork = false;
+  await click("เลิกทำ");
+  expect(screen.getByText("เลิกทำไม่สำเร็จ ลองอีกครั้ง")).toBeInTheDocument();
+  updatesWork = true;
+  await click("เลิกทำ");
+  expect(updates().map(([, body]) => body.delivered)).toEqual([true, false, false]);
+  expect(screen.queryByText(/เลิกทำไม่สำเร็จ/)).toBeNull();
+});
+
+test("the panel follows newer data and refuses unlikely years", async () => {
+  schedule = twoCards;
+  await open();
+  const finish = slowUpdates();
+  await click(/^Alpha/);
+  typeDay(now.add(3, "day").format("YYYY-MM-DD"));
+  await click("บันทึกวันส่ง");
+  await click("ปิด");
+  await click(/^Alpha/);
+  schedule = { ...empty, Deadlines: [card({ CardName: "Alpha", EndDate: now.add(3, "day").toISOString() })] };
+  await finish();
+  expect(dueDay()).toHaveValue(now.add(3, "day").format("YYYY-MM-DD"));
+  for (const year of ["0027", "1927", "2570"]) {
+    typeDay(`${year}-01-05`);
+    expect(dueDay()).toBeInvalid();
+  }
 });

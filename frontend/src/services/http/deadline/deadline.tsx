@@ -69,6 +69,8 @@ export interface DeadlineChanges {
   startDate?: string;
   endDate?: string;
   delivered?: boolean;
+  // Only with delivered: true, to give an earlier time back
+  deliveredAt?: string;
 }
 
 // Changes only the fields that are given.

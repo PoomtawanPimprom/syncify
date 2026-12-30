@@ -58,6 +58,21 @@ func TestDeliveringTwiceKeepsTheFirstTime(t *testing.T) {
 	code, stored := w.updateDeadline(card, gin.H{"delivered": true})
 	g.Expect(code).To(Equal(http.StatusOK))
 	g.Expect(stored.DeliveredAt.Equal(first)).To(BeTrue())
+
+	// Reopened by mistake: taking that back restores the first time
+	_, stored = w.updateDeadline(card, gin.H{"delivered": false})
+	g.Expect(stored.DeliveredAt).To(BeNil())
+	for _, body := range []gin.H{
+		{"deliveredAt": first}, {"delivered": false, "deliveredAt": first},
+		{"delivered": true, "deliveredAt": time.Now().Add(time.Hour)},
+	} {
+		code, stored = w.updateDeadline(card, body)
+		g.Expect(code).To(Equal(http.StatusBadRequest), "%v", body)
+		g.Expect(stored.DeliveredAt).To(BeNil(), "%v", body)
+	}
+	code, stored = w.updateDeadline(card, gin.H{"delivered": true, "deliveredAt": first})
+	g.Expect(code).To(Equal(http.StatusOK))
+	g.Expect(stored.DeliveredAt.Equal(first)).To(BeTrue())
 }
 
 func TestMovingADeadline(t *testing.T) {
