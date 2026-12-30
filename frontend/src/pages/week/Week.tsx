@@ -159,6 +159,7 @@ function SetDueDay({ card, today, onSaved }: { card: ScheduledCard; today: Dayjs
     });
     setState(created ? "saved" : "failed");
     if (created) onSaved();
+    else input.current?.focus();
   };
 
   // The form must not come back while the list reloads, or if that fails:
@@ -231,6 +232,7 @@ export default function Week() {
   const request = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const keepFocus = useRef(false);
+  const latestLoad = useRef<() => void>();
 
   const today = dayjs();
   const weekKey = weekFromParam(params.get("week"), today).format("YYYY-MM-DD");
@@ -250,6 +252,7 @@ export default function Week() {
   }, [weekKey]);
 
   useEffect(() => {
+    latestLoad.current = load;
     setSchedule(null);
     load();
   }, [load]);
@@ -258,7 +261,8 @@ export default function Week() {
   // users back to the top of the document
   const reload = () => {
     keepFocus.current = true;
-    load();
+    // The week can have changed while a due day was being saved
+    latestLoad.current?.();
   };
   useEffect(() => {
     if (!keepFocus.current || document.activeElement !== document.body) return;
